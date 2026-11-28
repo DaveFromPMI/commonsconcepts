@@ -4,11 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
-<title>Sign in — PMI Digital Commons</title>
+<title>PMI Digital Commons</title>
 <style>
 :root {
 --bg-left: #ffffff;
 --bg-right: #0b1120;
+--bg-portal: #f8fafc;
 --text-main: #0f172a;
 --text-muted: #475569;
 --border-subtle: #e4e4e7;
@@ -32,6 +33,13 @@ color: var(--text-main);
 background: var(--bg-left);
 }
 
+.hidden {
+display: none !important;
+}
+
+/* =========================================================
+   SIGNED-OUT SPLIT SCREEN (LOCKED HOMEPAGE AESTHETIC)
+   ========================================================= */
 .split {
 display: grid;
 grid-template-columns: 1.22fr 1fr;
@@ -91,6 +99,7 @@ font-size: 0.9rem;
 font-weight: 500;
 cursor: pointer;
 text-align: center;
+font-family: inherit;
 }
 
 .sso-btn:hover {
@@ -206,11 +215,6 @@ text-decoration: none;
 text-decoration: underline;
 }
 
-.hidden {
-display: none !important;
-}
-
-/* Step indicator matching gold/navy palette */
 .step-meta {
 display: flex;
 align-items: center;
@@ -244,5 +248,1134 @@ background: var(--accent-navy);
 background: var(--gold);
 }
 
-/* Inline feedback & review cards */
 .notice {
+padding: 0.7rem 0.85rem;
+border-radius: 8px;
+font-size: 0.84rem;
+line-height: 1.45;
+margin-bottom: 1.1rem;
+border: 1px solid var(--border-subtle);
+background: #f8fafc;
+color: var(--text-main);
+}
+
+.notice.error {
+border-color: #fecaca;
+background: #fef2f2;
+color: #991b1b;
+}
+
+.notice.success {
+border-color: #fde68a;
+background: #fffbeb;
+color: #78350f;
+}
+
+.review-card {
+border: 1px solid var(--border-subtle);
+border-radius: 10px;
+padding: 0.85rem 1rem;
+margin-bottom: 1.15rem;
+background: #fafafa;
+}
+
+.review-row {
+display: flex;
+justify-content: space-between;
+gap: 1rem;
+padding: 0.42rem 0;
+border-bottom: 1px solid var(--border-subtle);
+font-size: 0.85rem;
+}
+
+.review-row:last-child {
+border-bottom: none;
+}
+
+.review-key {
+color: var(--text-muted);
+}
+
+.review-val {
+color: var(--text-main);
+font-weight: 600;
+text-align: right;
+}
+
+.chip-row {
+display: flex;
+flex-wrap: wrap;
+gap: 0.4rem;
+margin: 0.85rem 0 0;
+}
+
+.chip-btn {
+border: 1px solid var(--border-subtle);
+background: #f8fafc;
+color: var(--text-main);
+border-radius: 9999px;
+padding: 0.28rem 0.65rem;
+font-size: 0.75rem;
+cursor: pointer;
+}
+
+.chip-btn:hover {
+background: #f1f5f9;
+}
+
+.right-pane {
+position: relative;
+overflow: hidden;
+background: linear-gradient(160deg, #0b1120 0%, #131d33 100%);
+color: var(--on-dark);
+padding: 3.5rem clamp(2rem, 4vw, 3.5rem);
+display: flex;
+flex-direction: column;
+justify-content: center;
+}
+
+.arc-watermark {
+position: absolute;
+top: -90px;
+right: -90px;
+width: 440px;
+height: 440px;
+pointer-events: none;
+opacity: 0.22;
+}
+
+.pillars {
+position: relative;
+z-index: 1;
+display: flex;
+flex-direction: column;
+gap: 2rem;
+max-width: 400px;
+}
+
+.pillar-title {
+margin: 0 0 0.3rem;
+font-size: 1rem;
+font-weight: 600;
+color: var(--on-dark);
+}
+
+.pillar-desc {
+margin: 0;
+font-size: 0.9rem;
+line-height: 1.5;
+color: var(--on-dark-muted);
+}
+
+/* =========================================================
+   AUTHENTICATED PORTAL WORKSPACE
+   ========================================================= */
+.portal-shell {
+min-height: 100vh;
+background: var(--bg-portal);
+display: flex;
+flex-direction: column;
+}
+
+.portal-nav {
+background: #ffffff;
+border-bottom: 1px solid var(--border-subtle);
+padding: 0.9rem clamp(1.25rem, 4vw, 3rem);
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 1rem;
+flex-wrap: wrap;
+}
+
+.portal-nav-left {
+display: flex;
+align-items: center;
+gap: 1rem;
+}
+
+.portal-nav-left img {
+height: 34px;
+width: auto;
+display: block;
+}
+
+.nav-divider {
+width: 1px;
+height: 22px;
+background: var(--border-subtle);
+}
+
+.portal-title-tag {
+font-size: 0.92rem;
+font-weight: 600;
+color: var(--text-main);
+}
+
+.portal-nav-right {
+display: flex;
+align-items: center;
+gap: 0.65rem;
+flex-wrap: wrap;
+}
+
+.badge-pill {
+display: inline-flex;
+align-items: center;
+gap: 0.35rem;
+padding: 0.3rem 0.7rem;
+border-radius: 9999px;
+font-size: 0.78rem;
+font-weight: 600;
+border: 1px solid var(--border-subtle);
+background: #ffffff;
+color: var(--text-main);
+}
+
+.badge-pill.gold {
+background: #fffbeb;
+border-color: #fde68a;
+color: #78350f;
+}
+
+.nav-action-btn {
+padding: 0.42rem 0.85rem;
+border-radius: 9999px;
+border: 1px solid var(--border-subtle);
+background: #ffffff;
+color: var(--text-main);
+font-size: 0.82rem;
+font-weight: 500;
+cursor: pointer;
+font-family: inherit;
+}
+
+.nav-action-btn:hover {
+background: #f1f5f9;
+}
+
+.portal-main {
+width: 100%;
+max-width: 1180px;
+margin: 0 auto;
+padding: 2rem clamp(1.25rem, 4vw, 2.5rem) 4.5rem;
+flex: 1;
+}
+
+.station-banner {
+background: linear-gradient(135deg, #0b1120 0%, #131d33 100%);
+color: var(--on-dark);
+border-radius: 14px;
+padding: 1.75rem 2rem;
+margin-bottom: 1.75rem;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 1.5rem;
+flex-wrap: wrap;
+position: relative;
+overflow: hidden;
+}
+
+.station-banner::after {
+content: "";
+position: absolute;
+right: -40px;
+top: -40px;
+width: 220px;
+height: 220px;
+border-radius: 50%;
+border: 14px solid rgba(212, 167, 44, 0.16);
+pointer-events: none;
+}
+
+.station-banner-kicker {
+font-size: 0.75rem;
+text-transform: uppercase;
+letter-spacing: 0.08em;
+color: var(--gold);
+font-weight: 600;
+margin-bottom: 0.35rem;
+}
+
+.station-banner h2 {
+margin: 0 0 0.35rem;
+font-size: 1.45rem;
+letter-spacing: -0.02em;
+}
+
+.station-banner p {
+margin: 0;
+font-size: 0.9rem;
+color: var(--on-dark-muted);
+}
+
+.banner-stats {
+display: flex;
+gap: 1.25rem;
+flex-wrap: wrap;
+z-index: 1;
+}
+
+.stat-box {
+background: rgba(255, 255, 255, 0.06);
+border: 1px solid rgba(255, 255, 255, 0.12);
+border-radius: 10px;
+padding: 0.75rem 1rem;
+min-width: 140px;
+}
+
+.stat-label {
+font-size: 0.72rem;
+color: var(--on-dark-muted);
+text-transform: uppercase;
+letter-spacing: 0.05em;
+margin-bottom: 0.25rem;
+}
+
+.stat-value {
+font-size: 0.98rem;
+font-weight: 600;
+color: #ffffff;
+}
+
+/* JWT Drawer */
+.jwt-panel {
+background: #0b1120;
+color: #e2e8f0;
+border-radius: 12px;
+padding: 1.25rem 1.4rem;
+margin-bottom: 1.75rem;
+border: 1px solid #1e293b;
+}
+
+.jwt-panel-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 0.75rem;
+font-size: 0.82rem;
+color: var(--gold);
+font-weight: 600;
+}
+
+.jwt-panel pre {
+margin: 0;
+font-size: 0.78rem;
+line-height: 1.5;
+overflow-x: auto;
+}
+
+/* Services Grid */
+.section-header {
+display: flex;
+align-items: baseline;
+justify-content: space-between;
+margin-bottom: 1rem;
+}
+
+.section-header h3 {
+margin: 0;
+font-size: 1.1rem;
+color: var(--text-main);
+}
+
+.section-header span {
+font-size: 0.83rem;
+color: var(--text-muted);
+}
+
+.service-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+gap: 1.1rem;
+}
+
+.service-card {
+background: #ffffff;
+border: 1px solid var(--border-subtle);
+border-radius: 12px;
+padding: 1.35rem;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.service-card:hover {
+border-color: #cbd5e1;
+box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
+.service-top {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 0.85rem;
+}
+
+.service-tag {
+font-size: 0.72rem;
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 0.05em;
+padding: 0.22rem 0.55rem;
+border-radius: 6px;
+background: #f1f5f9;
+color: var(--text-muted);
+}
+
+.service-status {
+font-size: 0.75rem;
+font-weight: 600;
+color: #065f46;
+}
+
+.service-status.pending {
+color: var(--amber);
+}
+
+.service-card h4 {
+margin: 0 0 0.4rem;
+font-size: 1.05rem;
+color: var(--text-main);
+}
+
+.service-card p {
+margin: 0 0 1.25rem;
+font-size: 0.88rem;
+line-height: 1.5;
+color: var(--text-muted);
+}
+
+.service-footer {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding-top: 0.85rem;
+border-top: 1px solid #f1f5f9;
+}
+
+.service-meta {
+font-size: 0.78rem;
+color: var(--text-muted);
+}
+
+.launch-btn {
+padding: 0.45rem 0.9rem;
+border-radius: 9999px;
+border: none;
+background: var(--accent-navy);
+color: #ffffff;
+font-size: 0.82rem;
+font-weight: 500;
+cursor: pointer;
+font-family: inherit;
+}
+
+.launch-btn:hover {
+opacity: 0.92;
+}
+
+/* Service Detail Modal */
+.modal-backdrop {
+position: fixed;
+inset: 0;
+background: rgba(11, 17, 32, 0.55);
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 1.25rem;
+z-index: 50;
+}
+
+.modal-card {
+background: #ffffff;
+border-radius: 14px;
+width: 100%;
+max-width: 540px;
+padding: 1.65rem;
+border: 1px solid var(--border-subtle);
+box-shadow: 0 20px 45px rgba(11, 17, 32, 0.22);
+}
+
+.modal-header {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+gap: 1rem;
+margin-bottom: 1rem;
+}
+
+.modal-header h3 {
+margin: 0.25rem 0 0;
+font-size: 1.25rem;
+}
+
+.close-x {
+background: none;
+border: 1px solid var(--border-subtle);
+border-radius: 9999px;
+width: 30px;
+height: 30px;
+cursor: pointer;
+font-size: 1rem;
+color: var(--text-muted);
+}
+
+/* Subtle scratch toolbar anchored at bottom-left */
+.scratch-controls {
+position: fixed;
+bottom: 0.75rem;
+left: 0.9rem;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+font-size: 0.72rem;
+color: var(--text-muted);
+background: rgba(255, 255, 255, 0.94);
+border: 1px solid var(--border-subtle);
+padding: 0.3rem 0.65rem;
+border-radius: 9999px;
+z-index: 20;
+}
+
+.scratch-controls button {
+border: none;
+background: none;
+color: var(--text-main);
+font-weight: 600;
+font-size: 0.72rem;
+cursor: pointer;
+padding: 0 0.2rem;
+text-decoration: underline;
+}
+
+@media (max-width: 860px) {
+.split {
+grid-template-columns: 1fr;
+}
+}
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     1. SIGNED-OUT / ONBOARDING SPLIT SCREEN
+     ========================================================= -->
+<div id="auth-shell" class="split">
+<section class="left-pane">
+<div class="login-box">
+<img class="brand-lockup" src="brand/side-dark.svg" alt="Public Media Infrastructure" />
+
+<div id="notice-box" class="notice hidden"></div>
+
+<!-- VIEW 1: SIGN IN -->
+<div id="view-login" data-view="login">
+<h1>Sign in to Digital Commons</h1>
+<p class="subtitle">Unified identity, subsidized infrastructure, and grant disbursements for public media.</p>
+
+<div class="sso-stack">
+<button class="sso-btn" type="button" id="btn-sso-google">Continue with Google</button>
+<button class="sso-btn" type="button" id="btn-sso-entra">Continue with Microsoft Entra</button>
+</div>
+
+<div class="divider">OR</div>
+
+<form id="login-form">
+<label for="email">Email</label>
+<input id="email" type="email" placeholder="name@station.org" required />
+<button class="primary-btn" type="submit">Continue with Email →</button>
+</form>
+
+<div id="quick-accounts" class="hidden">
+<div class="chip-row" id="quick-account-chips"></div>
+</div>
+
+<p class="footer-link">
+New station?
+<a href="#create-account" id="link-create-account"><strong>Create account</strong> & claim your FCC call sign →</a>
+</p>
+</div>
+
+<!-- VIEW 2: REGISTER STEP 1 — IDENTITY -->
+<div id="view-reg-1" data-view="reg-1" class="hidden">
+<div class="step-meta"><span>Step 1 of 3</span><span>Identity</span></div>
+<div class="step-bars">
+<div class="step-bar active"></div>
+<div class="step-bar"></div>
+<div class="step-bar"></div>
+</div>
+
+<h1>Create your Commons account</h1>
+<p class="subtitle">Enter your name and station email to begin organizational onboarding.</p>
+
+<form id="reg-form-1">
+<label for="reg-name">Full name</label>
+<input id="reg-name" type="text" placeholder="Alex Rivera" required />
+
+<label for="reg-email">Work email</label>
+<input id="reg-email" type="email" placeholder="alex@station.org" required />
+<p class="field-hint">Scratch mode: use dummy test information only.</p>
+
+<div class="btn-pair">
+<button class="secondary-btn" type="button" data-go="login">← Back</button>
+<button class="primary-btn" type="submit">Continue →</button>
+</div>
+</form>
+</div>
+
+<!-- VIEW 3: REGISTER STEP 2 — FCC CALL SIGN & ROLE -->
+<div id="view-reg-2" data-view="reg-2" class="hidden">
+<div class="step-meta"><span>Step 2 of 3</span><span>Station & Call Sign</span></div>
+<div class="step-bars">
+<div class="step-bar done"></div>
+<div class="step-bar active"></div>
+<div class="step-bar"></div>
+</div>
+
+<h1>Claim your FCC call sign</h1>
+<p class="subtitle">Link your account to a public media licensee, collective, or network.</p>
+
+<form id="reg-form-2">
+<label for="reg-callsign">FCC Call Sign</label>
+<input id="reg-callsign" type="text" placeholder="e.g., KUWR-FM" maxlength="12" style="text-transform: uppercase;" required />
+
+<label for="reg-org">Licensee / Organization Name</label>
+<input id="reg-org" type="text" placeholder="e.g., Wyoming Public Media" required />
+
+<label for="reg-role">Commons Role</label>
+<select id="reg-role" required>
+<option value="Station Technical Lead">Station Technical Lead</option>
+<option value="DIFF Grant Administrator">DIFF Grant Administrator</option>
+<option value="General Manager / Executive">General Manager / Executive</option>
+<option value="Broadcast Engineer / IT">Broadcast Engineer / IT</option>
+</select>
+
+<div class="btn-pair">
+<button class="secondary-btn" type="button" data-go="reg-1">← Back</button>
+<button class="primary-btn" type="submit">Review →</button>
+</div>
+</form>
+</div>
+
+<!-- VIEW 4: REGISTER STEP 3 — REVIEW & PROVISION -->
+<div id="view-reg-3" data-view="reg-3" class="hidden">
+<div class="step-meta"><span>Step 3 of 3</span><span>Review & Provision</span></div>
+<div class="step-bars">
+<div class="step-bar done"></div>
+<div class="step-bar done"></div>
+<div class="step-bar active"></div>
+</div>
+
+<h1>Confirm station registration</h1>
+<p class="subtitle">Review your details before provisioning your local scratch profile.</p>
+
+<div class="review-card">
+<div class="review-row"><span class="review-key">Name</span><span class="review-val" id="rev-name">—</span></div>
+<div class="review-row"><span class="review-key">Email</span><span class="review-val" id="rev-email">—</span></div>
+<div class="review-row"><span class="review-key">FCC Call Sign</span><span class="review-val" id="rev-callsign">—</span></div>
+<div class="review-row"><span class="review-key">Organization</span><span class="review-val" id="rev-org">—</span></div>
+<div class="review-row"><span class="review-key">Role</span><span class="review-val" id="rev-role">—</span></div>
+</div>
+
+<div class="btn-pair">
+<button class="secondary-btn" type="button" data-go="reg-2">← Back</button>
+<button class="primary-btn" type="button" id="btn-finish-reg">Complete Registration →</button>
+</div>
+</div>
+</div>
+</section>
+
+<aside class="right-pane">
+<svg class="arc-watermark" viewBox="0 0 300 300" fill="none" aria-hidden="true">
+<path d="M45 145 A120 120 0 0 1 255 145" stroke="#d4a72c" stroke-width="10" stroke-linecap="round" />
+<path d="M80 175 A85 85 0 0 1 220 175" stroke="#b86b24" stroke-width="10" stroke-linecap="round" />
+<path d="M112 205 A53 53 0 0 1 188 205" stroke="#b86b24" stroke-width="10" stroke-linecap="round" />
+<circle cx="150" cy="235" r="8" fill="#b86b24" />
+</svg>
+
+<div class="pillars">
+<div>
+<h2 class="pillar-title">Single Sign-On</h2>
+<p class="pillar-desc">One secure access model across PRX, CDP, and station services</p>
+</div>
+<div>
+<h2 class="pillar-title">Subsidized Infrastructure</h2>
+<p class="pillar-desc">Automated CPB CSG verification and shared tooling</p>
+</div>
+<div>
+<h2 class="pillar-title">Grant Disbursements</h2>
+<p class="pillar-desc">Streamlined DIFF funding and Stripe Connect payouts</p>
+</div>
+</div>
+</aside>
+</div>
+
+<!-- =========================================================
+     2. AUTHENTICATED PORTAL WORKSPACE
+     ========================================================= -->
+<div id="portal-shell" class="portal-shell hidden">
+<header class="portal-nav">
+<div class="portal-nav-left">
+<img src="brand/side-dark.svg" alt="Public Media Infrastructure" />
+<span class="nav-divider"></span>
+<span class="portal-title-tag">Digital Commons</span>
+</div>
+
+<div class="portal-nav-right">
+<span class="badge-pill gold" id="nav-callsign">KUWR-FM</span>
+<span class="badge-pill" id="nav-role">Station Technical Lead</span>
+<button type="button" class="nav-action-btn" id="btn-toggle-jwt">Inspect OIDC Token</button>
+<button type="button" class="nav-action-btn" id="btn-logout">Sign out</button>
+</div>
+</header>
+
+<main class="portal-main">
+<section class="station-banner">
+<div>
+<div class="station-banner-kicker">Verified Station Workspace</div>
+<h2 id="banner-org">Wyoming Public Media</h2>
+<p id="banner-user">Signed in as Alex Rivera (alex@station.org) via Auth0 OIDC</p>
+</div>
+
+<div class="banner-stats">
+<div class="stat-box">
+<div class="stat-label">CPB CSG Status</div>
+<div class="stat-value">Eligible • Tier 1</div>
+</div>
+<div class="stat-box">
+<div class="stat-label">DIFF Grant Window</div>
+<div class="stat-value">Up to $25,000</div>
+</div>
+<div class="stat-box">
+<div class="stat-label">Federation</div>
+<div class="stat-value">Active (OIDC)</div>
+</div>
+</div>
+</section>
+
+<!-- Collapsible OIDC Token / Claims Drawer -->
+<section id="jwt-drawer" class="jwt-panel hidden">
+<div class="jwt-panel-header">
+<span>Simulated Auth0 ID Token Claims (Bearer JWT Payload)</span>
+<button type="button" class="nav-action-btn" id="btn-close-jwt" style="padding: 0.2rem 0.6rem; font-size: 0.74rem;">Hide</button>
+</div>
+<pre id="jwt-claims-output">{}</pre>
+</section>
+
+<div class="section-header">
+<h3>Shared Infrastructure & Station Services</h3>
+<span>Single Sign-On enabled across all PMI & partner endpoints</span>
+</div>
+
+<div class="service-grid" id="service-grid"></div>
+</main>
+</div>
+
+<!-- Service Launch Wireframe Modal -->
+<div id="service-modal" class="modal-backdrop hidden">
+<div class="modal-card">
+<div class="modal-header">
+<div>
+<span class="service-tag" id="modal-tag">Service</span>
+<h3 id="modal-title">Service Title</h3>
+</div>
+<button type="button" class="close-x" id="btn-close-modal" aria-label="Close">×</button>
+</div>
+<p class="subtitle" id="modal-desc" style="margin-bottom: 1rem;"></p>
+<div class="review-card" id="modal-details"></div>
+<button type="button" class="primary-btn" id="btn-modal-action">Return to Commons</button>
+</div>
+</div>
+
+<!-- Scratch Controls -->
+<div class="scratch-controls">
+<span>Mock store: <strong id="store-count">0</strong></span>
+<button type="button" id="btn-reset-mock">Reset</button>
+</div>
+
+<script>
+const USERS_KEY = "pmi_commons_mock_users";
+const SESSION_KEY = "pmi_commons_active_user";
+
+let draft = { name: "", email: "", callsign: "", org: "", role: "", provider: "email" };
+
+const SERVICES = [
+  {
+    id: "diff-grants",
+    tag: "Grant Disbursements",
+    status: "Open • $25k Cap",
+    pending: false,
+    title: "Digital Infrastructure Future Fund (DIFF)",
+    desc: "Apply for up to $25,000 in infrastructure funding for IP connectivity, cybersecurity hardening, and NextGen EAS upgrades.",
+    meta: "4-Criteria Rubric • 6-Phase Review",
+    actionLabel: "Start Mock Application →",
+    details: [
+      ["Eligible Award Ceiling", "$25,000 per station"],
+      ["Focus Areas", "IP Connectivity, Cybersecurity, NextGen EAS"],
+      ["Evaluation Workflow", "6-Phase Review (Rubric-Scored)"],
+      ["Disbursement Method", "Stripe Connect Automated Payout"]
+    ]
+  },
+  {
+    id: "prx-cdp",
+    tag: "Federated SSO",
+    status: "Connected",
+    pending: false,
+    title: "PRX & Content Distribution Portal (CDP)",
+    desc: "Launch PRX distribution, scheduling, and program exchange tools using your federated station OIDC session.",
+    meta: "OIDC / SAML Assertion Ready",
+    actionLabel: "Test SSO Token Handoff →",
+    details: [
+      ["Federation Protocol", "OIDC Authorization Code + PKCE"],
+      ["Token Scopes", "openid profile email station:read cdp:exchange"],
+      ["Downstream Audience", "https://cdp.publicmedia.tech"],
+      ["Session Handshake", "Verified (Zero Re-Authentication)"]
+    ]
+  },
+  {
+    id: "ip-migration",
+    tag: "Subsidized Infrastructure",
+    status: "Active Readiness",
+    pending: false,
+    title: "C-Band Satellite to IP Migration",
+    desc: "Manage primary/backup IP audio transport circuits, carrier diversity, and subsidized edge receiver provisioning.",
+    meta: "Dual-Path IP Transport",
+    actionLabel: "Inspect Circuit Status →",
+    details: [
+      ["Primary Transport", "Public Internet + WireGuard/IPsec Tunnel"],
+      ["Backup Path", "LTE/5G Failover Edge Kit"],
+      ["Subsidy Tier", "CPB CSG Qualified Station"],
+      ["Telemetry", "Connected to PMI NOC"]
+    ]
+  },
+  {
+    id: "stripe-payouts",
+    tag: "Financial Operations",
+    status: "Action Needed",
+    pending: true,
+    title: "Stripe Connect Station Payouts",
+    desc: "Configure station banking details and tax documentation to receive direct electronic grant disbursements.",
+    meta: "ACH / Express Onboarding",
+    actionLabel: "Preview Onboarding →",
+    details: [
+      ["Payout Rail", "Stripe Connect Express"],
+      ["Station EIN / 501(c)(3)", "Pending Verification"],
+      ["Approved Disbursements", "$0.00 (No active grant yet)"],
+      ["Audit Trail", "Automated Ledger Sync"]
+    ]
+  },
+  {
+    id: "station-rbac",
+    tag: "Identity & Access",
+    status: "Active",
+    pending: false,
+    title: "Station Directory & RBAC Roles",
+    desc: "Assign Admin, User, and Viewer permissions across station engineers, grant writers, and general managers.",
+    meta: "3-Tier RBAC Model",
+    actionLabel: "View Role Matrix →",
+    details: [
+      ["Admin Tier", "Full station settings, Stripe Connect, user invites"],
+      ["User Tier", "DIFF grant drafting, IP circuit telemetry, CDP access"],
+      ["Viewer Tier", "Read-only reporting and compliance status"],
+      ["IdP Enforcement", "Domain-routed SSO (Google / Entra / Okta)"]
+    ]
+  },
+  {
+    id: "eas-security",
+    tag: "Resilience & Compliance",
+    status: "Baseline Ready",
+    pending: false,
+    title: "NextGen EAS & Edge Security",
+    desc: "Monitor CAP alerting endpoints, certificate health, and baseline station cybersecurity posture.",
+    meta: "CAP / IPAWS Ready",
+    actionLabel: "Open Posture Summary →",
+    details: [
+      ["IPAWS / CAP Polling", "Healthy (Dual-endpoint)"],
+      ["TLS & DNSSEC", "Enforced across station endpoints"],
+      ["MFA Requirement", "Enforced via PMI Commons IdP"],
+      ["Incident Contact", "Registered in Station Directory"]
+    ]
+  }
+];
+
+function loadUsers() {
+  try { return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); }
+  catch { return []; }
+}
+
+function saveUsers(users) {
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  updateStoreBadge();
+}
+
+function setNotice(text, type = "") {
+  const el = document.getElementById("notice-box");
+  if (!text) {
+    el.className = "notice hidden";
+    el.textContent = "";
+    return;
+  }
+  el.textContent = text;
+  el.className = `notice ${type}`.trim();
+}
+
+function updateStoreBadge() {
+  document.getElementById("store-count").textContent = loadUsers().length;
+}
+
+function renderQuickChips() {
+  const users = loadUsers();
+  const container = document.getElementById("quick-accounts");
+  const chips = document.getElementById("quick-account-chips");
+  chips.innerHTML = "";
+  if (!users.length) {
+    container.classList.add("hidden");
+    return;
+  }
+  container.classList.remove("hidden");
+  users.forEach((u) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip-btn";
+    btn.textContent = `${u.callsign} • ${u.email}`;
+    btn.addEventListener("click", () => {
+      document.getElementById("email").value = u.email;
+    });
+    chips.appendChild(btn);
+  });
+}
+
+function switchView(name) {
+  setNotice("");
+  document.querySelectorAll("[data-view]").forEach((v) => {
+    v.classList.toggle("hidden", v.getAttribute("data-view") !== name);
+  });
+  if (name === "login") renderQuickChips();
+}
+
+function renderServices(user) {
+  const grid = document.getElementById("service-grid");
+  grid.innerHTML = "";
+
+  SERVICES.forEach((svc) => {
+    const card = document.createElement("article");
+    card.className = "service-card";
+    card.innerHTML = `
+      <div>
+        <div class="service-top">
+          <span class="service-tag">${svc.tag}</span>
+          <span class="service-status ${svc.pending ? "pending" : ""}">${svc.status}</span>
+        </div>
+        <h4>${svc.title}</h4>
+        <p>${svc.desc}</p>
+      </div>
+      <div class="service-footer">
+        <span class="service-meta">${svc.meta}</span>
+        <button type="button" class="launch-btn">Launch →</button>
+      </div>
+    `;
+    card.querySelector(".launch-btn").addEventListener("click", () => openServiceModal(svc, user));
+    grid.appendChild(card);
+  });
+}
+
+function openServiceModal(svc, user) {
+  document.getElementById("modal-tag").textContent = `${svc.tag} • ${user.callsign}`;
+  document.getElementById("modal-title").textContent = svc.title;
+  document.getElementById("modal-desc").textContent = svc.desc;
+
+  const detailsEl = document.getElementById("modal-details");
+  detailsEl.innerHTML = "";
+  const rows = [
+    ["Authenticated Station", `${user.org} (${user.callsign})`],
+    ["Active Operator", `${user.name} — ${user.role}`],
+    ...svc.details
+  ];
+  rows.forEach(([k, v]) => {
+    const row = document.createElement("div");
+    row.className = "review-row";
+    row.innerHTML = `<span class="review-key">${k}</span><span class="review-val">${v}</span>`;
+    detailsEl.appendChild(row);
+  });
+
+  document.getElementById("btn-modal-action").textContent = svc.actionLabel;
+  document.getElementById("service-modal").classList.remove("hidden");
+}
+
+function enterPortal(user) {
+  localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+
+  // Hide split login shell, show portal workspace
+  document.getElementById("auth-shell").classList.add("hidden");
+  document.getElementById("portal-shell").classList.remove("hidden");
+
+  document.getElementById("nav-callsign").textContent = user.callsign;
+  document.getElementById("nav-role").textContent = user.role;
+  document.getElementById("banner-org").textContent = `${user.org} (${user.callsign})`;
+  document.getElementById("banner-user").textContent = `Signed in as ${user.name} (${user.email}) • Provider: ${user.provider}`;
+
+  const claims = {
+    iss: "https://pmi-commons-dev.us.auth0.com/",
+    sub: `${user.provider}|${user.id}`,
+    aud: "https://api.pmicommons.tech",
+    name: user.name,
+    email: user.email,
+    email_verified: true,
+    "https://pmicommons.tech/call_sign": user.callsign,
+    "https://pmicommons.tech/org": user.org,
+    "https://pmicommons.tech/roles": [user.role],
+    "https://pmicommons.tech/csg_eligible": true
+  };
+  document.getElementById("jwt-claims-output").textContent = JSON.stringify(claims, null, 2);
+
+  renderServices(user);
+}
+
+function exitPortal() {
+  localStorage.removeItem(SESSION_KEY);
+  document.getElementById("portal-shell").classList.add("hidden");
+  document.getElementById("jwt-drawer").classList.add("hidden");
+  document.getElementById("service-modal").classList.add("hidden");
+  document.getElementById("auth-shell").classList.remove("hidden");
+  switchView("login");
+}
+
+// Navigation buttons
+document.querySelectorAll("[data-go]").forEach((btn) => {
+  btn.addEventListener("click", () => switchView(btn.getAttribute("data-go")));
+});
+
+// "Create account & claim your FCC call sign" link
+document.getElementById("link-create-account").addEventListener("click", (e) => {
+  e.preventDefault();
+  const typed = document.getElementById("email").value.trim();
+  if (typed) document.getElementById("reg-email").value = typed;
+  switchView("reg-1");
+});
+
+// Mock Google & Microsoft Entra buttons
+document.getElementById("btn-sso-google").addEventListener("click", () => {
+  const firstUser = loadUsers()[0];
+  if (firstUser) {
+    enterPortal({ ...firstUser, provider: "google-oauth2" });
+  } else {
+    draft.provider = "google-oauth2";
+    switchView("reg-1");
+    setNotice("No mock user stored yet—complete this quick registration to test Google SSO.", "success");
+  }
+});
+
+document.getElementById("btn-sso-entra").addEventListener("click", () => {
+  const firstUser = loadUsers()[0];
+  if (firstUser) {
+    enterPortal({ ...firstUser, provider: "waad" });
+  } else {
+    draft.provider = "waad";
+    switchView("reg-1");
+    setNotice("No mock user stored yet—complete this quick registration to test Entra SSO.", "success");
+  }
+});
+
+// Email Sign-In Submit
+document.getElementById("login-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const match = loadUsers().find((u) => u.email.toLowerCase() === email);
+  if (!match) {
+    setNotice(`No mock account found for ${email}. Click "Create account" below to register.`, "error");
+    return;
+  }
+  enterPortal({ ...match, provider: "auth0" });
+});
+
+// Step 1 -> Step 2
+document.getElementById("reg-form-1").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("reg-name").value.trim();
+  const email = document.getElementById("reg-email").value.trim().toLowerCase();
+  if (loadUsers().some((u) => u.email.toLowerCase() === email)) {
+    setNotice(`${email} is already registered in localStorage. Sign in or reset mock data.`, "error");
+    return;
+  }
+  draft.name = name;
+  draft.email = email;
+  switchView("reg-2");
+});
+
+// Step 2 -> Step 3
+document.getElementById("reg-form-2").addEventListener("submit", (e) => {
+  e.preventDefault();
+  draft.callsign = document.getElementById("reg-callsign").value.trim().toUpperCase();
+  draft.org = document.getElementById("reg-org").value.trim();
+  draft.role = document.getElementById("reg-role").value;
+
+  document.getElementById("rev-name").textContent = draft.name;
+  document.getElementById("rev-email").textContent = draft.email;
+  document.getElementById("rev-callsign").textContent = draft.callsign;
+  document.getElementById("rev-org").textContent = draft.org;
+  document.getElementById("rev-role").textContent = draft.role;
+  switchView("reg-3");
+});
+
+// Complete Registration -> Enter Portal
+document.getElementById("btn-finish-reg").addEventListener("click", () => {
+  const newUser = {
+    id: Math.random().toString(36).slice(2, 10),
+    name: draft.name,
+    email: draft.email,
+    callsign: draft.callsign,
+    org: draft.org,
+    role: draft.role,
+    provider: draft.provider || "auth0"
+  };
+  const users = loadUsers();
+  users.push(newUser);
+  saveUsers(users);
+
+  draft = { name: "", email: "", callsign: "", org: "", role: "", provider: "email" };
+  document.getElementById("reg-form-1").reset();
+  document.getElementById("reg-form-2").reset();
+  enterPortal(newUser);
+});
+
+// Portal Controls
+document.getElementById("btn-toggle-jwt").addEventListener("click", () => {
+  document.getElementById("jwt-drawer").classList.toggle("hidden");
+});
+
+document.getElementById("btn-close-jwt").addEventListener("click", () => {
+  document.getElementById("jwt-drawer").classList.add("hidden");
+});
+
+document.getElementById("btn-close-modal").addEventListener("click", () => {
+  document.getElementById("service-modal").classList.add("hidden");
+});
+
+document.getElementById("btn-modal-action").addEventListener("click", () => {
+  document.getElementById("service-modal").classList.add("hidden");
+});
+
+document.getElementById("btn-logout").addEventListener("click", exitPortal);
+
+document.getElementById("btn-reset-mock").addEventListener("click", () => {
+  localStorage.removeItem(USERS_KEY);
+  localStorage.removeItem(SESSION_KEY);
+  updateStoreBadge();
+  exitPortal();
+  setNotice("Mock localStorage cleared.", "success");
+});
+
+// Init
+updateStoreBadge();
+const savedSession = localStorage.getItem(SESSION_KEY);
+if (savedSession) {
+  try { enterPortal(JSON.parse(savedSession)); }
+  catch { exitPortal(); }
+} else {
+  switchView("login");
+}
+</script>
+</body>
+</html>
