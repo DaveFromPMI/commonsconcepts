@@ -1,270 +1,796 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow">
-    <title>Sign in — PMI Digital Commons</title>
-    <style>
-      :root {
-        --bg-left: #ffffff;
-        --bg-right: #0b1120;
-        --text-main: #0f172a;
-        --text-muted: #475569;
-        --border-subtle: #e4e4e7;
-        --accent-navy: #0f172a;
-        --on-dark: #f8fafc;
-        --on-dark-muted: #94a3b8;
-        --gold: #d4a72c;
-        --amber: #b86b24;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>PMI Digital Commons — Sign In & Registration</title>
+  <style>
+    :root {
+      --bg-left: #0f172a;
+      --bg-right: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #cbd5e1;
+      --border-focus: #2563eb;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+      --error-text: #991b1b;
+    }
 
-      * {
-        box-sizing: border-box;
-      }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-      html,
-      body {
-        margin: 0;
-        min-height: 100vh;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        color: var(--text-main);
-        background: var(--bg-left);
-      }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--text-primary);
+      background: var(--bg-right);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-      .split {
-        display: grid;
-        grid-template-columns: 1.22fr 1fr;
-        min-height: 100vh;
-      }
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      flex: 1;
+      min-height: calc(100vh - 42px);
+    }
 
-      .left-pane {
-        background: var(--bg-left);
-        padding: 3rem clamp(2rem, 6vw, 5.5rem);
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-      }
+    /* Left Brand Panel */
+    .brand-panel {
+      background: linear-gradient(160deg, #0b1120 0%, #172554 100%);
+      color: #f8fafc;
+      padding: 2.5rem 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
 
-      .login-box {
-        width: 100%;
-        max-width: 400px;
-      }
+    .brand-logo {
+      max-width: 210px;
+      height: auto;
+      display: block;
+    }
 
-      .brand-lockup {
-        display: block;
-        height: 44px;
-        width: auto;
-        margin-bottom: 2.25rem;
-      }
+    .brand-fallback {
+      display: none;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
 
-      h1 {
-        margin: 0 0 0.5rem;
-        font-size: 1.75rem;
-        line-height: 1.2;
-        letter-spacing: -0.025em;
-        color: var(--text-main);
-      }
+    .brand-copy {
+      max-width: 420px;
+      margin: auto 0;
+    }
 
-      .subtitle {
-        margin: 0 0 1.75rem;
-        font-size: 0.95rem;
-        line-height: 1.5;
-        color: var(--text-muted);
-      }
+    .brand-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #93c5fd;
+      margin-bottom: 1rem;
+    }
 
-      .sso-stack {
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-      }
+    .brand-copy h1 {
+      font-size: 1.85rem;
+      line-height: 1.25;
+      margin-bottom: 0.9rem;
+      font-weight: 700;
+    }
 
-      .sso-btn {
-        width: 100%;
-        padding: 0.7rem 1rem;
-        border-radius: 9999px;
-        border: 1px solid var(--border-subtle);
-        background: #ffffff;
-        color: var(--text-main);
-        font-size: 0.9rem;
-        font-weight: 500;
-        cursor: pointer;
-        text-align: center;
-      }
+    .brand-copy p {
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
 
-      .sso-btn:hover {
-        background: #f8fafc;
-      }
+    .brand-footer {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
 
-      .divider {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        margin: 1.35rem 0;
-        color: #94a3b8;
-        font-size: 0.75rem;
-        letter-spacing: 0.08em;
-      }
+    /* Right Interactive Panel */
+    .form-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+      background: var(--bg-right);
+    }
 
-      .divider::before,
-      .divider::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: var(--border-subtle);
-      }
+    .card {
+      width: 100%;
+      max-width: 440px;
+    }
 
-      label {
-        display: block;
-        font-size: 0.85rem;
-        font-weight: 500;
-        margin-bottom: 0.45rem;
-        color: var(--text-main);
-      }
+    .hidden { display: none !important; }
 
-      input[type="email"] {
-        width: 100%;
-        padding: 0.72rem 0.9rem;
-        border-radius: 8px;
-        border: 1px solid var(--border-subtle);
-        font-size: 0.95rem;
-        margin-bottom: 0.85rem;
-        color: var(--text-main);
-      }
+    h2 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+    }
 
-      .primary-btn {
-        width: 100%;
-        padding: 0.78rem 1rem;
-        border-radius: 9999px;
-        border: none;
-        background: var(--accent-navy);
-        color: #ffffff;
-        font-size: 0.92rem;
-        font-weight: 500;
-        cursor: pointer;
-      }
+    .subtitle {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
 
-      .primary-btn:hover {
-        opacity: 0.94;
-      }
+    /* Stepper */
+    .stepper {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
 
-      .footer-link {
-        margin-top: 1.35rem;
-        font-size: 0.85rem;
-        color: var(--text-muted);
-      }
+    .step-pill {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      transition: background 0.2s ease;
+    }
 
-      .footer-link a {
-        color: var(--text-main);
-        text-decoration: none;
-      }
+    .step-pill.active { background: var(--accent); }
+    .step-pill.done { background: #10b981; }
 
-      .footer-link a:hover {
-        text-decoration: underline;
-      }
+    .step-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
 
-      .right-pane {
-        position: relative;
-        overflow: hidden;
-        background: linear-gradient(160deg, #0b1120 0%, #131d33 100%);
-        color: var(--on-dark);
-        padding: 3.5rem clamp(2rem, 4vw, 3.5rem);
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-      }
+    /* Form Controls */
+    .field {
+      margin-bottom: 1.1rem;
+    }
 
-      .arc-watermark {
-        position: absolute;
-        top: -90px;
-        right: -90px;
-        width: 440px;
-        height: 440px;
-        pointer-events: none;
-        opacity: 0.22;
-      }
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 0.38rem;
+      color: var(--text-primary);
+    }
 
-      .pillars {
-        position: relative;
-        z-index: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 2rem;
-        max-width: 400px;
-      }
+    input[type="text"],
+    input[type="email"],
+    select {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
 
-      .pillar-title {
-        margin: 0 0 0.3rem;
-        font-size: 1rem;
-        font-weight: 600;
-        color: var(--on-dark);
-      }
+    input:focus, select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
 
-      .pillar-desc {
-        margin: 0;
-        font-size: 0.9rem;
-        line-height: 1.5;
-        color: var(--on-dark-muted);
-      }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
 
-      @media (max-width: 860px) {
-        .split {
-          grid-template-columns: 1fr;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="split">
-      <section class="left-pane">
-        <div class="login-box">
-          <img class="brand-lockup" src="brand/side-dark.svg" alt="Public Media Infrastructure" />
-          <h1>Sign in to Digital Commons</h1>
-          <p class="subtitle">Unified identity, subsidized infrastructure, and grant disbursements for public media.</p>
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
 
-          <div class="sso-stack">
-            <button class="sso-btn" type="button">Continue with Google</button>
-            <button class="sso-btn" type="button">Continue with Microsoft Entra</button>
-          </div>
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
 
-          <div class="divider">OR</div>
+    .btn-primary:hover { background: var(--accent-hover); }
 
-          <form onsubmit="event.preventDefault(); alert('Continuing with ' + document.getElementById('email').value);">
-            <label for="email">Email</label>
-            <input id="email" type="email" placeholder="name@station.org" required />
-            <button class="primary-btn" type="submit">Continue with Email →</button>
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font: inherit;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+
+    .footer-prompt {
+      margin-top: 1.4rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    /* Banners & Summary */
+    .alert {
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.87rem;
+      margin-bottom: 1.1rem;
+      line-height: 1.45;
+    }
+
+    .alert-error {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .summary-box {
+      background: var(--surface-muted);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+      gap: 1rem;
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+    .summary-key { color: var(--text-muted); font-weight: 500; }
+    .summary-val { color: var(--text-primary); font-weight: 600; text-align: right; }
+
+    pre.claims-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      padding: 0.85rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 0.85rem 0 1.2rem;
+      line-height: 1.45;
+    }
+
+    /* Scratch Prototype Utility Bar */
+    .proto-bar {
+      height: 42px;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      padding: 0 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #1e293b;
+    }
+
+    .proto-actions {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .proto-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 5px;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .proto-btn:hover { background: #334155; }
+
+    @media (max-width: 860px) {
+      .split-layout { grid-template-columns: 1fr; }
+      .brand-panel { padding: 1.75rem; }
+      .brand-copy { margin: 1.25rem 0 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="split-layout">
+    <!-- Left Branding Panel -->
+    <aside class="brand-panel">
+      <div>
+        <img
+          src="brand/side-dark.svg"
+          alt="Public Media Infrastructure"
+          class="brand-logo"
+          onerror="this.style.display='none'; document.getElementById('brand-fallback').style.display='block';"
+        />
+        <div id="brand-fallback" class="brand-fallback">Public Media Infrastructure</div>
+      </div>
+
+      <div class="brand-copy">
+        <span class="brand-badge">PMI Digital Commons • Prototype</span>
+        <h1>Federated identity & shared services for public media.</h1>
+        <p>
+          Access station connectivity tools, Digital Infrastructure Future Fund (DIFF) grant workflows,
+          and shared IP distribution services from a single organizational identity.
+        </p>
+      </div>
+
+      <div class="brand-footer">
+        Scratch Wireframe • Local Browser State Only (No Production PII)
+      </div>
+    </aside>
+
+    <!-- Right Workflow Panel -->
+    <main class="form-panel">
+      <div class="card">
+        <div id="alert-box" class="alert hidden"></div>
+
+        <!-- SCREEN 1: SIGN IN -->
+        <section id="screen-login" data-screen="login">
+          <h2>Sign in to PMI Commons</h2>
+          <p class="subtitle">
+            Enter your station or organization email to continue via Single Sign-On.
+          </p>
+
+          <form id="login-form">
+            <div class="field">
+              <label for="login-email">Work email</label>
+              <input
+                type="email"
+                id="login-email"
+                placeholder="name@station.org"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Continue</button>
           </form>
 
-          <p class="footer-link">
-            New station?
-            <a href="#create-account"><strong>Create account</strong> & claim your FCC call sign →</a>
+          <div id="saved-users-quick" class="hidden" style="margin-top: 1rem;">
+            <p class="hint" style="margin-bottom: 0.4rem;">Quick-fill a mock account stored in this browser:</p>
+            <div id="saved-users-list" style="display: flex; flex-wrap: wrap; gap: 0.4rem;"></div>
+          </div>
+
+          <div class="footer-prompt">
+            New to PMI Digital Commons?
+            <button type="button" class="link-btn" id="btn-start-register"><strong>Create account</strong></button>
+          </div>
+        </section>
+
+        <!-- SCREEN 2: REGISTER STEP 1 (IDENTITY) -->
+        <section id="screen-reg-1" data-screen="reg-1" class="hidden">
+          <div class="step-label">Step 1 of 3 • Identity</div>
+          <div class="stepper">
+            <div class="step-pill active"></div>
+            <div class="step-pill"></div>
+            <div class="step-pill"></div>
+          </div>
+
+          <h2>Create your Commons account</h2>
+          <p class="subtitle">
+            Start with your name and organizational email address. Use dummy test values for this scratch flow.
           </p>
-        </div>
-      </section>
 
-      <aside class="right-pane">
-        <svg class="arc-watermark" viewBox="0 0 300 300" fill="none" aria-hidden="true">
-          <path d="M45 145 A120 120 0 0 1 255 145" stroke="#d4a72c" stroke-width="10" stroke-linecap="round" />
-          <path d="M80 175 A85 85 0 0 1 220 175" stroke="#b86b24" stroke-width="10" stroke-linecap="round" />
-          <path d="M112 205 A53 53 0 0 1 188 205" stroke="#b86b24" stroke-width="10" stroke-linecap="round" />
-          <circle cx="150" cy="235" r="8" fill="#b86b24" />
-        </svg>
+          <form id="reg-step1-form">
+            <div class="field">
+              <label for="reg-name">Full name</label>
+              <input type="text" id="reg-name" placeholder="Alex Rivera" required />
+            </div>
 
-        <div class="pillars">
-          <div>
-            <h2 class="pillar-title">Single Sign-On</h2>
-            <p class="pillar-desc">One secure access model across PRX, CDP, and station services</p>
+            <div class="field">
+              <label for="reg-email">Organizational email</label>
+              <input type="email" id="reg-email" placeholder="alex@kunc-test.org" required />
+              <div class="hint">In production, domain matching routes you to your station's IdP or Auth0 connection.</div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" data-goto="login">Back to Sign In</button>
+              <button type="submit" class="btn btn-primary">Next: Organization</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- SCREEN 3: REGISTER STEP 2 (STATION & ROLE) -->
+        <section id="screen-reg-2" data-screen="reg-2" class="hidden">
+          <div class="step-label">Step 2 of 3 • Station & Role</div>
+          <div class="stepper">
+            <div class="step-pill done"></div>
+            <div class="step-pill active"></div>
+            <div class="step-pill"></div>
           </div>
-          <div>
-            <h2 class="pillar-title">Subsidized Infrastructure</h2>
-            <p class="pillar-desc">Automated CPB CSG verification and shared tooling</p>
+
+          <h2>Select your station & role</h2>
+          <p class="subtitle">
+            Associate your profile with a public media station, regional collective, or network.
+          </p>
+
+          <form id="reg-step2-form">
+            <div class="field">
+              <label for="reg-station">Station / Organization</label>
+              <select id="reg-station" required>
+                <option value="">Choose a sample station or collective...</option>
+                <option value="Wyoming Public Media (KUWR)">Wyoming Public Media (KUWR)</option>
+                <option value="KUNC / Colorado Sound">KUNC / Colorado Sound</option>
+                <option value="Rocky Mountain Community Radio">Rocky Mountain Community Radio</option>
+                <option value="Native Voice One / Tribal Broadcast Partner">Native Voice One / Tribal Broadcast Partner</option>
+                <option value="Public Media Infrastructure (PMI)">Public Media Infrastructure (PMI)</option>
+                <option value="__custom__">Other (Enter custom organization name)</option>
+              </select>
+            </div>
+
+            <div class="field hidden" id="custom-station-wrap">
+              <label for="reg-station-custom">Custom organization name</label>
+              <input type="text" id="reg-station-custom" placeholder="e.g., KEXP Community Radio" />
+            </div>
+
+            <div class="field">
+              <label for="reg-role">Primary Commons role</label>
+              <select id="reg-role" required>
+                <option value="Station Technical Lead">Station Technical Lead</option>
+                <option value="Grant Administrator (DIFF)">Grant Administrator (DIFF)</option>
+                <option value="General Manager / Executive">General Manager / Executive</option>
+                <option value="Broadcast Engineer / IT">Broadcast Engineer / IT</option>
+              </select>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" data-goto="reg-1">Back</button>
+              <button type="submit" class="btn btn-primary">Next: Review</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- SCREEN 4: REGISTER STEP 3 (REVIEW & SAVE TO LOCALSTORAGE) -->
+        <section id="screen-reg-3" data-screen="reg-3" class="hidden">
+          <div class="step-label">Step 3 of 3 • Review & Provision</div>
+          <div class="stepper">
+            <div class="step-pill done"></div>
+            <div class="step-pill done"></div>
+            <div class="step-pill active"></div>
           </div>
-          <div>
-            <h2 class="pillar-title">Grant Disbursements</h2>
-            <p class="pillar-desc">Streamlined DIFF funding and Stripe Connect payouts</p>
+
+          <h2>Confirm registration details</h2>
+          <p class="subtitle">
+            Review your mock profile before saving it to browser <code>localStorage</code>.
+          </p>
+
+          <div class="summary-box">
+            <div class="summary-row">
+              <span class="summary-key">Full Name</span>
+              <span class="summary-val" id="rev-name">—</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-key">Email</span>
+              <span class="summary-val" id="rev-email">—</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-key">Organization</span>
+              <span class="summary-val" id="rev-station">—</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-key">Assigned Role</span>
+              <span class="summary-val" id="rev-role">—</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-key">Auth Provider (Mock)</span>
+              <span class="summary-val">Auth0 Universal Login (OIDC)</span>
+            </div>
           </div>
-        </div>
-      </aside>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" data-goto="reg-2">Back</button>
+            <button type="button" class="btn btn-primary" id="btn-complete-reg">Complete Registration</button>
+          </div>
+        </section>
+
+        <!-- SCREEN 5: POST-REGISTRATION / PORTAL LANDING -->
+        <section id="screen-portal" data-screen="portal" class="hidden">
+          <div class="alert alert-success">
+            Account provisioned in local browser storage. You are signed in to the PMI Commons wireframe.
+          </div>
+
+          <h2 id="portal-welcome">Welcome to PMI Commons</h2>
+          <p class="subtitle" id="portal-sub">
+            Your organizational session is active. Below is the mock OIDC token payload your app will receive from Auth0.
+          </p>
+
+          <div class="summary-box">
+            <div class="summary-row">
+              <span class="summary-key">Active Organization</span>
+              <span class="summary-val" id="portal-org">—</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-key">Role Claim</span>
+              <span class="summary-val" id="portal-role">—</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-key">Available Modules</span>
+              <span class="summary-val">DIFF Grant Portal • Station Directory</span>
+            </div>
+          </div>
+
+          <label>Simulated Auth0 ID Token Claims</label>
+          <pre class="claims-box" id="portal-claims">{}</pre>
+
+          <button type="button" class="btn btn-secondary" id="btn-sign-out">Sign Out</button>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scratch Debug Footer Bar -->
+  <footer class="proto-bar">
+    <span>Wireframe Store: <strong id="user-count">0</strong> mock user(s) in localStorage</span>
+    <div class="proto-actions">
+      <button type="button" class="proto-btn" data-goto="login">Login</button>
+      <button type="button" class="proto-btn" data-goto="reg-1">Register</button>
+      <button type="button" class="proto-btn" id="btn-reset-storage">Reset Mock Data</button>
     </div>
-  </body>
+  </footer>
+
+  <script>
+    const STORAGE_USERS_KEY = "pmi_commons_mock_users";
+    const STORAGE_SESSION_KEY = "pmi_commons_active_user";
+
+    // Temporary in-memory draft while stepping through registration
+    let regDraft = { name: "", email: "", station: "", role: "" };
+
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+      refreshDebugBar();
+    }
+
+    function showAlert(message, type = "error") {
+      const box = document.getElementById("alert-box");
+      box.textContent = message;
+      box.className = `alert alert-${type}`;
+      box.classList.remove("hidden");
+    }
+
+    function clearAlert() {
+      const box = document.getElementById("alert-box");
+      box.classList.add("hidden");
+      box.textContent = "";
+    }
+
+    function showScreen(screenName) {
+      clearAlert();
+      document.querySelectorAll("[data-screen]").forEach((el) => {
+        el.classList.toggle("hidden", el.getAttribute("data-screen") !== screenName);
+      });
+      if (screenName === "login") renderSavedUserChips();
+    }
+
+    function refreshDebugBar() {
+      const users = getUsers();
+      document.getElementById("user-count").textContent = users.length;
+    }
+
+    function renderSavedUserChips() {
+      const users = getUsers();
+      const wrap = document.getElementById("saved-users-quick");
+      const list = document.getElementById("saved-users-list");
+      list.innerHTML = "";
+
+      if (!users.length) {
+        wrap.classList.add("hidden");
+        return;
+      }
+
+      wrap.classList.remove("hidden");
+      users.forEach((u) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "proto-btn";
+        chip.textContent = `${u.email} (${u.role.split(" ")[0]})`;
+        chip.addEventListener("click", () => {
+          document.getElementById("login-email").value = u.email;
+        });
+        list.appendChild(chip);
+      });
+    }
+
+    function openPortalForUser(user) {
+      localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(user));
+      document.getElementById("portal-welcome").textContent = `Welcome, ${user.name}`;
+      document.getElementById("portal-org").textContent = user.station;
+      document.getElementById("portal-role").textContent = user.role;
+
+      const mockClaims = {
+        iss: "https://pmi-commons-dev.us.auth0.com/",
+        sub: `auth0|${user.id}`,
+        name: user.name,
+        email: user.email,
+        email_verified: true,
+        "https://pmicommons.tech/org_name": user.station,
+        "https://pmicommons.tech/roles": [user.role],
+        iat: Math.floor(Date.now() / 1000)
+      };
+
+      document.getElementById("portal-claims").textContent = JSON.stringify(mockClaims, null, 2);
+      showScreen("portal");
+    }
+
+    // Navigation buttons with data-goto
+    document.querySelectorAll("[data-goto]").forEach((btn) => {
+      btn.addEventListener("click", () => showScreen(btn.getAttribute("data-goto")));
+    });
+
+    // Click "Create account" from login screen
+    document.getElementById("btn-start-register").addEventListener("click", () => {
+      const typedEmail = document.getElementById("login-email").value.trim();
+      if (typedEmail) document.getElementById("reg-email").value = typedEmail;
+      showScreen("reg-1");
+    });
+
+    // Login form handler
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const existing = getUsers().find((u) => u.email.toLowerCase() === email);
+
+      if (!existing) {
+        showAlert(`No mock account found for "${email}". Click "Create account" below to register it first.`);
+        return;
+      }
+
+      openPortalForUser(existing);
+    });
+
+    // Registration Step 1 -> Step 2
+    document.getElementById("reg-step1-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value.trim();
+      const email = document.getElementById("reg-email").value.trim().toLowerCase();
+
+      const duplicate = getUsers().some((u) => u.email.toLowerCase() === email);
+      if (duplicate) {
+        showAlert(`An account for "${email}" already exists in localStorage. Sign in or reset mock data.`);
+        return;
+      }
+
+      regDraft.name = name;
+      regDraft.email = email;
+      showScreen("reg-2");
+    });
+
+    // Toggle custom organization field
+    document.getElementById("reg-station").addEventListener("change", (e) => {
+      const isCustom = e.target.value === "__custom__";
+      document.getElementById("custom-station-wrap").classList.toggle("hidden", !isCustom);
+      document.getElementById("reg-station-custom").required = isCustom;
+    });
+
+    // Registration Step 2 -> Step 3
+    document.getElementById("reg-step2-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const stationSelect = document.getElementById("reg-station").value;
+      const customStation = document.getElementById("reg-station-custom").value.trim();
+      const station = stationSelect === "__custom__" ? customStation : stationSelect;
+
+      if (!station) {
+        showAlert("Please select or enter an organization name.");
+        return;
+      }
+
+      regDraft.station = station;
+      regDraft.role = document.getElementById("reg-role").value;
+
+      document.getElementById("rev-name").textContent = regDraft.name;
+      document.getElementById("rev-email").textContent = regDraft.email;
+      document.getElementById("rev-station").textContent = regDraft.station;
+      document.getElementById("rev-role").textContent = regDraft.role;
+
+      showScreen("reg-3");
+    });
+
+    // Complete Registration -> Save to localStorage & Open Portal
+    document.getElementById("btn-complete-reg").addEventListener("click", () => {
+      const newUser = {
+        id: "mock_" + Math.random().toString(36).slice(2, 10),
+        name: regDraft.name,
+        email: regDraft.email,
+        station: regDraft.station,
+        role: regDraft.role,
+        createdAt: new Date().toISOString()
+      };
+
+      const users = getUsers();
+      users.push(newUser);
+      saveUsers(users);
+
+      regDraft = { name: "", email: "", station: "", role: "" };
+      document.getElementById("reg-step1-form").reset();
+      document.getElementById("reg-step2-form").reset();
+      document.getElementById("custom-station-wrap").classList.add("hidden");
+
+      openPortalForUser(newUser);
+    });
+
+    // Sign out
+    document.getElementById("btn-sign-out").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_SESSION_KEY);
+      showScreen("login");
+    });
+
+    // Reset all mock data
+    document.getElementById("btn-reset-storage").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_USERS_KEY);
+      localStorage.removeItem(STORAGE_SESSION_KEY);
+      refreshDebugBar();
+      showScreen("login");
+      showAlert("All mock accounts cleared from browser localStorage.", "success");
+    });
+
+    // Initialize on load
+    refreshDebugBar();
+    const activeSession = localStorage.getItem(STORAGE_SESSION_KEY);
+    if (activeSession) {
+      try {
+        openPortalForUser(JSON.parse(activeSession));
+      } catch {
+        showScreen("login");
+      }
+    } else {
+      showScreen("login");
+    }
+  </script>
+</body>
 </html>
