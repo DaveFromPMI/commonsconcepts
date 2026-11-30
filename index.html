@@ -1,1832 +1,1940 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="robots" content="noindex, nofollow" />
-<title>PMI Digital Commons</title>
-<style>
-:root {
---bg-left: #ffffff;
---bg-right: #0b1120;
---bg-canvas: #ffffff;
---bg-sidebar: #fbfcfd;
---text-main: #0f172a;
---text-muted: #475569;
---border-subtle: #e4e4e7;
---accent-navy: #0f172a;
---accent-blue: #0051c3;
---on-dark: #f8fafc;
---on-dark-muted: #94a3b8;
---gold: #d4a72c;
---amber: #b86b24;
-}
-
-* {
-box-sizing: border-box;
-}
-
-html,
-body {
-margin: 0;
-min-height: 100vh;
-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-color: var(--text-main);
-background: var(--bg-left);
-}
-
-.hidden {
-display: none !important;
-}
-
-/* =========================================================
-   1. SIGNED-OUT SPLIT SCREEN (LOCKED HOMEPAGE AESTHETIC)
-   ========================================================= */
-.split {
-display: grid;
-grid-template-columns: 1.22fr 1fr;
-min-height: 100vh;
-}
-
-.left-pane {
-background: var(--bg-left);
-padding: 2.5rem clamp(2rem, 6vw, 5.5rem) 4rem;
-display: flex;
-flex-direction: column;
-justify-content: center;
-position: relative;
-}
-
-.login-box {
-width: 100%;
-max-width: 400px;
-}
-
-.brand-lockup {
-display: block;
-height: 44px;
-width: auto;
-margin-bottom: 2.25rem;
-}
-
-.brand-fallback {
-display: none;
-font-weight: 700;
-font-size: 1.05rem;
-margin-bottom: 2rem;
-color: var(--text-main);
-}
-
-h1 {
-margin: 0 0 0.5rem;
-font-size: 1.75rem;
-line-height: 1.2;
-letter-spacing: -0.025em;
-color: var(--text-main);
-}
-
-.subtitle {
-margin: 0 0 1.75rem;
-font-size: 0.95rem;
-line-height: 1.5;
-color: var(--text-muted);
-}
-
-.sso-stack {
-display: flex;
-flex-direction: column;
-gap: 0.75rem;
-}
-
-.sso-btn {
-width: 100%;
-padding: 0.7rem 1rem;
-border-radius: 9999px;
-border: 1px solid var(--border-subtle);
-background: #ffffff;
-color: var(--text-main);
-font-size: 0.9rem;
-font-weight: 500;
-cursor: pointer;
-text-align: center;
-font-family: inherit;
-}
-
-.sso-btn:hover {
-background: #f8fafc;
-}
-
-.divider {
-display: flex;
-align-items: center;
-gap: 0.75rem;
-margin: 1.35rem 0;
-color: #94a3b8;
-font-size: 0.75rem;
-letter-spacing: 0.08em;
-}
-
-.divider::before,
-.divider::after {
-content: "";
-flex: 1;
-height: 1px;
-background: var(--border-subtle);
-}
-
-label {
-display: block;
-font-size: 0.85rem;
-font-weight: 500;
-margin-bottom: 0.45rem;
-color: var(--text-main);
-}
-
-input[type="email"],
-input[type="text"],
-input[type="password"],
-select {
-width: 100%;
-padding: 0.72rem 0.9rem;
-border-radius: 8px;
-border: 1px solid var(--border-subtle);
-font-size: 0.95rem;
-margin-bottom: 0.95rem;
-color: var(--text-main);
-background: #ffffff;
-font-family: inherit;
-}
-
-input:focus,
-select:focus {
-outline: none;
-border-color: var(--accent-navy);
-}
-
-.field-hint {
-margin: -0.6rem 0 0.95rem;
-font-size: 0.78rem;
-color: var(--text-muted);
-line-height: 1.4;
-}
-
-.primary-btn {
-width: 100%;
-padding: 0.78rem 1rem;
-border-radius: 9999px;
-border: none;
-background: var(--accent-navy);
-color: #ffffff;
-font-size: 0.92rem;
-font-weight: 500;
-cursor: pointer;
-font-family: inherit;
-}
-
-.primary-btn:hover {
-opacity: 0.94;
-}
-
-.secondary-btn {
-width: 100%;
-padding: 0.74rem 1rem;
-border-radius: 9999px;
-border: 1px solid var(--border-subtle);
-background: #ffffff;
-color: var(--text-main);
-font-size: 0.9rem;
-font-weight: 500;
-cursor: pointer;
-font-family: inherit;
-}
-
-.secondary-btn:hover {
-background: #f8fafc;
-}
-
-.btn-pair {
-display: grid;
-grid-template-columns: 1fr 1.6fr;
-gap: 0.65rem;
-margin-top: 0.4rem;
-}
-
-.footer-link {
-margin-top: 1.35rem;
-font-size: 0.85rem;
-color: var(--text-muted);
-}
-
-.footer-link a {
-color: var(--text-main);
-text-decoration: none;
-}
-
-.footer-link a:hover {
-text-decoration: underline;
-}
-
-.step-meta {
-display: flex;
-align-items: center;
-justify-content: space-between;
-margin-bottom: 0.5rem;
-font-size: 0.75rem;
-font-weight: 600;
-letter-spacing: 0.05em;
-text-transform: uppercase;
-color: var(--amber);
-}
-
-.step-bars {
-display: grid;
-grid-template-columns: repeat(3, 1fr);
-gap: 0.4rem;
-margin-bottom: 1.35rem;
-}
-
-.step-bar {
-height: 3px;
-border-radius: 999px;
-background: var(--border-subtle);
-}
-
-.step-bar.active {
-background: var(--accent-navy);
-}
-
-.step-bar.done {
-background: var(--gold);
-}
-
-.notice {
-padding: 0.7rem 0.85rem;
-border-radius: 8px;
-font-size: 0.84rem;
-line-height: 1.45;
-margin-bottom: 1.1rem;
-border: 1px solid var(--border-subtle);
-background: #f8fafc;
-color: var(--text-main);
-}
-
-.notice.error {
-border-color: #fecaca;
-background: #fef2f2;
-color: #991b1b;
-}
-
-.notice.success {
-border-color: #fde68a;
-background: #fffbeb;
-color: #78350f;
-}
-
-.review-card {
-border: 1px solid var(--border-subtle);
-border-radius: 10px;
-padding: 0.85rem 1rem;
-margin-bottom: 1.15rem;
-background: #fafafa;
-}
-
-.review-row {
-display: flex;
-justify-content: space-between;
-gap: 1rem;
-padding: 0.42rem 0;
-border-bottom: 1px solid var(--border-subtle);
-font-size: 0.85rem;
-}
-
-.review-row:last-child {
-border-bottom: none;
-}
-
-.review-key {
-color: var(--text-muted);
-}
-
-.review-val {
-color: var(--text-main);
-font-weight: 600;
-text-align: right;
-}
-
-.chip-row {
-display: flex;
-flex-wrap: wrap;
-gap: 0.4rem;
-margin: 0.85rem 0 0;
-}
-
-.chip-btn {
-border: 1px solid var(--border-subtle);
-background: #f8fafc;
-color: var(--text-main);
-border-radius: 9999px;
-padding: 0.28rem 0.65rem;
-font-size: 0.75rem;
-cursor: pointer;
-}
-
-.chip-btn:hover {
-background: #f1f5f9;
-}
-
-.right-pane {
-position: relative;
-overflow: hidden;
-background: linear-gradient(160deg, #0b1120 0%, #131d33 100%);
-color: var(--on-dark);
-padding: 3.5rem clamp(2rem, 4vw, 3.5rem);
-display: flex;
-flex-direction: column;
-justify-content: center;
-}
-
-.arc-watermark {
-position: absolute;
-top: -90px;
-right: -90px;
-width: 440px;
-height: 440px;
-pointer-events: none;
-opacity: 0.22;
-}
-
-.pillars {
-position: relative;
-z-index: 1;
-display: flex;
-flex-direction: column;
-gap: 2rem;
-max-width: 400px;
-}
-
-.pillar-title {
-margin: 0 0 0.3rem;
-font-size: 1rem;
-font-weight: 600;
-color: var(--on-dark);
-}
-
-.pillar-desc {
-margin: 0;
-font-size: 0.9rem;
-line-height: 1.5;
-color: var(--on-dark-muted);
-}
-
-/* =========================================================
-   2. CLOUDFLARE-STYLE TWO-PANE PORTAL WORKSPACE
-   ========================================================= */
-.cf-shell {
-min-height: 100vh;
-display: flex;
-flex-direction: column;
-background: var(--bg-canvas);
-}
-
-.cf-topbar {
-height: 54px;
-border-bottom: 1px solid var(--border-subtle);
-background: #ffffff;
-padding: 0 1.25rem;
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 1rem;
-position: sticky;
-top: 0;
-z-index: 30;
-}
-
-.cf-topbar-left {
-display: flex;
-align-items: center;
-gap: 0.75rem;
-min-width: 0;
-}
-
-.cf-brand-mini {
-height: 28px;
-width: auto;
-display: block;
-}
-
-.cf-sep {
-color: #cbd5e1;
-font-size: 1rem;
-}
-
-.cf-zone-pill {
-display: inline-flex;
-align-items: center;
-gap: 0.45rem;
-font-size: 0.88rem;
-font-weight: 600;
-color: var(--text-main);
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-}
-
-.cf-tier-tag {
-font-size: 0.72rem;
-font-weight: 600;
-padding: 0.14rem 0.5rem;
-border-radius: 999px;
-border: 1px solid #fde68a;
-background: #fffbeb;
-color: #78350f;
-}
-
-.cf-topbar-right {
-display: flex;
-align-items: center;
-gap: 0.55rem;
-}
-
-.cf-top-btn {
-padding: 0.36rem 0.75rem;
-border-radius: 6px;
-border: 1px solid var(--border-subtle);
-background: #ffffff;
-color: var(--text-main);
-font-size: 0.8rem;
-font-weight: 500;
-cursor: pointer;
-font-family: inherit;
-}
-
-.cf-top-btn:hover {
-background: #f8fafc;
-}
-
-.cf-body {
-display: grid;
-grid-template-columns: 268px 1fr;
-flex: 1;
-min-height: calc(100vh - 54px);
-}
-
-.cf-sidebar {
-background: var(--bg-sidebar);
-border-right: 1px solid var(--border-subtle);
-padding: 0.9rem 0.7rem 4rem;
-display: flex;
-flex-direction: column;
-gap: 0.65rem;
-}
-
-.cf-search-wrap {
-position: relative;
-}
-
-.cf-search-input {
-width: 100%;
-padding: 0.48rem 0.75rem;
-border-radius: 7px;
-border: 1px solid var(--border-subtle);
-background: #ffffff;
-font-size: 0.83rem;
-color: var(--text-main);
-margin-bottom: 0;
-}
-
-.cf-search-input:focus {
-outline: none;
-border-color: var(--accent-navy);
-}
-
-.cf-nav-list {
-display: flex;
-flex-direction: column;
-gap: 0.15rem;
-}
-
-.cf-nav-group {
-display: flex;
-flex-direction: column;
-}
-
-.cf-nav-parent {
-width: 100%;
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 0.5rem;
-padding: 0.52rem 0.65rem;
-border-radius: 7px;
-border: none;
-background: transparent;
-color: var(--text-main);
-font-size: 0.85rem;
-font-weight: 500;
-cursor: pointer;
-text-align: left;
-font-family: inherit;
-}
-
-.cf-nav-parent:hover {
-background: #f1f5f9;
-}
-
-.cf-nav-parent.active {
-background: #eef2ff;
-color: var(--accent-navy);
-font-weight: 600;
-}
-
-.cf-parent-left {
-display: flex;
-align-items: center;
-gap: 0.55rem;
-}
-
-.cf-icon {
-width: 16px;
-text-align: center;
-font-size: 0.82rem;
-color: var(--text-muted);
-}
-
-.cf-badge-new {
-font-size: 0.66rem;
-font-weight: 600;
-padding: 0.08rem 0.4rem;
-border-radius: 999px;
-background: #fffbeb;
-border: 1px solid #fde68a;
-color: #78350f;
-}
-
-.cf-chevron {
-font-size: 0.72rem;
-color: var(--text-muted);
-transition: transform 0.15s ease;
-}
-
-.cf-chevron.open {
-transform: rotate(90deg);
-}
-
-.cf-sublist {
-display: flex;
-flex-direction: column;
-gap: 0.12rem;
-padding: 0.2rem 0 0.35rem 1.65rem;
-}
-
-.cf-subitem {
-width: 100%;
-padding: 0.44rem 0.65rem;
-border-radius: 6px;
-border: none;
-background: transparent;
-color: var(--text-muted);
-font-size: 0.83rem;
-font-weight: 500;
-cursor: pointer;
-text-align: left;
-font-family: inherit;
-}
-
-.cf-subitem:hover {
-background: #f1f5f9;
-color: var(--text-main);
-}
-
-.cf-subitem.active {
-background: #e2e8f0;
-color: var(--text-main);
-font-weight: 600;
-}
-
-.cf-main {
-padding: 1.75rem clamp(1.5rem, 4vw, 3rem) 4.5rem;
-max-width: 1040px;
-width: 100%;
-}
-
-.cf-breadcrumb {
-font-size: 0.78rem;
-color: var(--text-muted);
-margin-bottom: 0.45rem;
-}
-
-.cf-page-header {
-display: flex;
-align-items: flex-start;
-justify-content: space-between;
-gap: 1rem;
-flex-wrap: wrap;
-margin-bottom: 1.35rem;
-}
-
-.cf-page-header h2 {
-margin: 0 0 0.35rem;
-font-size: 1.65rem;
-letter-spacing: -0.025em;
-color: var(--text-main);
-}
-
-.cf-page-header p {
-margin: 0;
-font-size: 0.92rem;
-color: var(--text-muted);
-max-width: 650px;
-line-height: 1.5;
-}
-
-.cf-action-btn {
-padding: 0.55rem 1rem;
-border-radius: 7px;
-border: none;
-background: var(--accent-navy);
-color: #ffffff;
-font-size: 0.84rem;
-font-weight: 500;
-cursor: pointer;
-font-family: inherit;
-white-space: nowrap;
-}
-
-.cf-action-btn:hover {
-opacity: 0.92;
-}
-
-.cf-callout {
-border: 1px solid #fde68a;
-background: #fffbeb;
-border-radius: 8px;
-padding: 0.95rem 1.15rem;
-margin-bottom: 1.35rem;
-display: flex;
-gap: 0.75rem;
-align-items: flex-start;
-}
-
-.cf-callout-icon {
-color: var(--amber);
-font-weight: 700;
-font-size: 0.95rem;
-line-height: 1.4;
-}
-
-.cf-callout-title {
-font-size: 0.88rem;
-font-weight: 600;
-color: #78350f;
-margin-bottom: 0.2rem;
-}
-
-.cf-callout-body {
-font-size: 0.83rem;
-color: #92400e;
-line-height: 1.45;
-}
-
-.cf-metrics {
-display: grid;
-grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-gap: 0.9rem;
-margin-bottom: 1.5rem;
-}
-
-.cf-metric-card {
-border: 1px solid var(--border-subtle);
-border-radius: 8px;
-padding: 0.95rem 1.05rem;
-background: #ffffff;
-}
-
-.cf-metric-label {
-font-size: 0.76rem;
-color: var(--text-muted);
-margin-bottom: 0.3rem;
-}
-
-.cf-metric-val {
-font-size: 1.15rem;
-font-weight: 600;
-color: var(--text-main);
-}
-
-.cf-metric-sub {
-font-size: 0.76rem;
-color: #065f46;
-margin-top: 0.25rem;
-}
-
-.cf-panel {
-border: 1px solid var(--border-subtle);
-border-radius: 8px;
-background: #ffffff;
-overflow: hidden;
-margin-bottom: 1.5rem;
-}
-
-.cf-panel-head {
-padding: 0.85rem 1.1rem;
-border-bottom: 1px solid var(--border-subtle);
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 0.75rem;
-background: #fbfcfd;
-}
-
-.cf-panel-title {
-font-size: 0.9rem;
-font-weight: 600;
-color: var(--text-main);
-}
-
-.cf-table {
-width: 100%;
-border-collapse: collapse;
-font-size: 0.85rem;
-}
-
-.cf-table th {
-text-align: left;
-padding: 0.68rem 1.1rem;
-border-bottom: 1px solid var(--border-subtle);
-color: var(--text-muted);
-font-weight: 600;
-font-size: 0.78rem;
-background: #ffffff;
-}
-
-.cf-table td {
-padding: 0.75rem 1.1rem;
-border-bottom: 1px solid #f1f5f9;
-color: var(--text-main);
-vertical-align: top;
-}
-
-.cf-table tr:last-child td {
-border-bottom: none;
-}
-
-.status-dot {
-display: inline-flex;
-align-items: center;
-gap: 0.4rem;
-font-size: 0.8rem;
-font-weight: 500;
-}
-
-.dot {
-width: 8px;
-height: 8px;
-border-radius: 50%;
-background: #10b981;
-}
-
-.dot.amber {
-background: #d97706;
-}
-
-.jwt-panel {
-background: #0b1120;
-color: #e2e8f0;
-border-radius: 8px;
-padding: 1.1rem 1.25rem;
-margin-bottom: 1.5rem;
-border: 1px solid #1e293b;
-}
-
-.jwt-panel-header {
-display: flex;
-justify-content: space-between;
-align-items: center;
-margin-bottom: 0.65rem;
-font-size: 0.8rem;
-color: var(--gold);
-font-weight: 600;
-}
-
-.jwt-panel pre {
-margin: 0;
-font-size: 0.77rem;
-line-height: 1.5;
-overflow-x: auto;
-}
-
-.scratch-controls {
-position: fixed;
-bottom: 0.75rem;
-left: 0.9rem;
-display: flex;
-align-items: center;
-gap: 0.5rem;
-font-size: 0.72rem;
-color: var(--text-muted);
-background: rgba(255, 255, 255, 0.94);
-border: 1px solid var(--border-subtle);
-padding: 0.3rem 0.65rem;
-border-radius: 9999px;
-z-index: 40;
-}
-
-.scratch-controls button {
-border: none;
-background: none;
-color: var(--text-main);
-font-weight: 600;
-font-size: 0.72rem;
-cursor: pointer;
-padding: 0 0.2rem;
-text-decoration: underline;
-}
-
-@media (max-width: 860px) {
-.split {
-grid-template-columns: 1fr;
-}
-.cf-body {
-grid-template-columns: 1fr;
-}
-.cf-sidebar {
-border-right: none;
-border-bottom: 1px solid var(--border-subtle);
-padding-bottom: 0.9rem;
-}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PMI Digital Commons — Public Media Infrastructure</title>
+  <style>
+    :root {
+      --pmi-navy: #0f172a;
+      --pmi-slate: #1e293b;
+      --pmi-blue: #1d4ed8;
+      --pmi-blue-soft: #eff6ff;
+      --pmi-blue-border: #bfdbfe;
+      --pmi-teal: #0f766e;
+      --pmi-amber-bg: #fffbeb;
+      --pmi-amber-border: #fde68a;
+      --pmi-amber-text: #92400e;
+      --pmi-green-bg: #ecfdf5;
+      --pmi-green-text: #065f46;
+      --bg-page: #ffffff;
+      --bg-sidebar: #f8fafc;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --radius: 10px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--text-main);
+      background: var(--bg-page);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ================= AUTH SPLIT SCREEN ================= */
+    .auth-shell {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      min-height: 100vh;
+    }
+
+    .auth-brand {
+      background: linear-gradient(155deg, #0b1220 0%, #162447 55%, #1d3557 100%);
+      color: #f8fafc;
+      padding: 3rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-brand::after {
+      content: "";
+      position: absolute;
+      right: -120px;
+      bottom: -120px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-mark {
+      font-weight: 800;
+      font-size: 1.65rem;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      line-height: 1.25;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .brand-hero {
+      max-width: 480px;
+      margin: 2rem 0;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #bfdbfe;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 1.1rem;
+    }
+
+    .brand-hero h1 {
+      font-size: 2.15rem;
+      line-height: 1.18;
+      margin: 0 0 1rem;
+      letter-spacing: -0.025em;
+    }
+
+    .brand-hero p {
+      color: #cbd5e1;
+      line-height: 1.6;
+      font-size: 0.98rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .brand-points {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .brand-points li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+
+    .brand-points li span.dot {
+      color: #60a5fa;
+      font-weight: 700;
+    }
+
+    .brand-footer {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .auth-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+      background: #ffffff;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 0.55rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: #ffffff;
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .auth-card h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-card .subtitle {
+      margin: 0 0 1.25rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .seed-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      background: var(--pmi-blue-soft);
+      border: 1px solid var(--pmi-blue-border);
+      font-size: 0.8rem;
+      color: #1e3a8a;
+      margin-bottom: 1rem;
+    }
+
+    .seed-chip button {
+      border: 1px solid var(--pmi-blue);
+      background: #ffffff;
+      color: var(--pmi-blue);
+      border-radius: 6px;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 0.95rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--text-main);
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 0.62rem 0.78rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: 2px solid rgba(29, 78, 216, 0.2);
+      border-color: var(--pmi-blue);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--pmi-navy);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover { background: #1e293b; }
+
+    .sso-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .btn-sso {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .btn-sso:hover { background: #f8fafc; }
+
+    .auth-msg {
+      margin-top: 0.85rem;
+      font-size: 0.82rem;
+      color: #b91c1c;
+      min-height: 1.1rem;
+    }
+
+    .auth-footer-tools {
+      margin-top: 1.25rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--pmi-blue);
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.78rem;
+    }
+
+    /* ================= PORTAL SHELL ================= */
+    .portal-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      height: 62px;
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+
+    .logo-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: none;
+      border: none;
+      padding: 0.3rem 0.45rem;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-main);
+    }
+
+    .logo-home-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .logo-home-mark {
+      font-weight: 800;
+      font-size: 1.38rem;
+      letter-spacing: -0.04em;
+      color: var(--pmi-navy);
+    }
+
+    .logo-home-sub {
+      font-size: 0.68rem;
+      line-height: 1.15;
+      color: var(--text-subtle);
+      font-weight: 600;
+    }
+
+    .top-slash {
+      color: #cbd5e1;
+      font-size: 1.2rem;
+      font-weight: 300;
+    }
+
+    .org-switcher-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #ffffff;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .org-switcher-btn:hover {
+      background: #f8fafc;
+      border-color: var(--border);
+    }
+
+    .org-cycle-hint {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--pmi-blue);
+      background: var(--pmi-blue-soft);
+      border: 1px solid var(--pmi-blue-border);
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--pmi-amber-bg);
+      border: 1px solid var(--pmi-amber-border);
+      color: var(--pmi-amber-text);
+      white-space: nowrap;
+    }
+
+    .badge-pill.green {
+      background: var(--pmi-green-bg);
+      border-color: #a7f3d0;
+      color: var(--pmi-green-text);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .user-meta {
+      text-align: right;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+      max-width: 240px;
+    }
+
+    .btn-top {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 0.42rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-top:hover { background: #f8fafc; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      flex: 1;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      padding: 1rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .quick-search {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      flex: 1;
+    }
+
+    .nav-section-divider {
+      margin: 0.55rem 0.5rem 0.25rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.56rem 0.7rem;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .nav-item:hover { background: #eef2f6; }
+
+    .nav-item.active {
+      background: var(--pmi-blue-soft);
+      color: var(--pmi-blue);
+    }
+
+    .nav-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .nav-chevron {
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+    }
+
+    .nav-group-children {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      padding-left: 1.15rem;
+      margin: 0.1rem 0 0.25rem;
+      border-left: 1px solid #cbd5e1;
+      margin-left: 0.95rem;
+    }
+
+    .nav-subitem {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 0.65rem;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .nav-subitem:hover {
+      background: #eef2f6;
+      color: var(--text-main);
+    }
+
+    .nav-subitem.active {
+      background: var(--pmi-blue-soft);
+      color: var(--pmi-blue);
+      font-weight: 600;
+    }
+
+    .nav-nested-children {
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+      padding-left: 0.85rem;
+      margin: 0.1rem 0 0.2rem 0.5rem;
+      border-left: 1px dashed #cbd5e1;
+    }
+
+    .nav-leaf {
+      width: 100%;
+      padding: 0.38rem 0.6rem;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-subtle);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .nav-leaf:hover {
+      background: #eef2f6;
+      color: var(--text-main);
+    }
+
+    .nav-leaf.active {
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 600;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-pane {
+      padding: 1.75rem 2.25rem 3rem;
+      max-width: 1040px;
+    }
+
+    .breadcrumb {
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+      margin-bottom: 0.4rem;
+    }
+
+    .page-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 0 0 0.4rem;
+    }
+
+    .page-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.55;
+      margin: 0 0 1.25rem;
+      max-width: 720px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .btn-dark {
+      background: var(--pmi-navy);
+      color: #ffffff;
+      border: none;
+      padding: 0.62rem 1.05rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-dark:hover { background: #1e293b; }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.62rem 1rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover { background: #f8fafc; }
+
+    .callout-amber {
+      background: var(--pmi-amber-bg);
+      border: 1px solid var(--pmi-amber-border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.1rem;
+      margin-bottom: 1.35rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+
+    .callout-amber strong {
+      display: block;
+      color: var(--pmi-amber-text);
+      font-size: 0.9rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .callout-amber p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: #78350f;
+      line-height: 1.45;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      background: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+      margin-bottom: 0.35rem;
+      font-weight: 500;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--pmi-teal);
+      font-weight: 600;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.3rem;
+      background: #ffffff;
+      margin-bottom: 1.1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.02rem;
+    }
+
+    .card p {
+      margin: 0 0 0.85rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-subtle);
+      font-weight: 600;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: #f8fafc;
+    }
+
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .phase-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem;
+      background: #f8fafc;
+    }
+
+    .phase-step {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--pmi-blue);
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    .phase-box h4 {
+      margin: 0 0 0.3rem;
+      font-size: 0.92rem;
+    }
+
+    .phase-box p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .stub-banner {
+      border: 1px dashed #94a3b8;
+      background: #f8fafc;
+      border-radius: var(--radius);
+      padding: 1.35rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 12px;
+      max-width: 560px;
+      width: 100%;
+      padding: 1.35rem;
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-box pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 0.9rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 860px) {
+      .auth-shell { grid-template-columns: 1fr; }
+      .auth-brand { display: none; }
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
 </head>
 <body>
 
-<!-- =========================================================
-     1. SIGNED-OUT / ONBOARDING SPLIT SCREEN
-     ========================================================= -->
-<div id="auth-shell" class="split">
-<section class="left-pane">
-<div class="login-box">
-<img
-  class="brand-lockup"
-  src="brand/side-dark.svg"
-  alt="Public Media Infrastructure"
-  onerror="this.style.display='none'; document.getElementById('brand-fallback').style.display='block';"
-/>
-<div id="brand-fallback" class="brand-fallback">Public Media Infrastructure</div>
-
-<div id="notice-box" class="notice hidden"></div>
-
-<!-- VIEW 1: SIGN IN -->
-<div id="view-login" data-view="login">
-<h1>Sign in to Digital Commons</h1>
-<p class="subtitle">Unified identity, subsidized infrastructure, and grant disbursements for public media.</p>
-
-<div class="sso-stack">
-<button class="sso-btn" type="button" id="btn-sso-google">Continue with Google</button>
-<button class="sso-btn" type="button" id="btn-sso-entra">Continue with Microsoft Entra</button>
-</div>
-
-<div class="divider">OR</div>
-
-<form id="login-form">
-<label for="email">Email</label>
-<input id="email" type="email" placeholder="name@station.org" required />
-
-<label for="login-password">Scratch password</label>
-<input id="login-password" type="password" placeholder="Enter shared scratch password" required />
-
-<button class="primary-btn" type="submit">Continue with Email →</button>
-</form>
-
-<div id="quick-accounts" class="hidden">
-<div class="chip-row" id="quick-account-chips"></div>
-</div>
-
-<p class="footer-link">
-New station?
-<a href="#create-account" id="link-create-account"><strong>Create account</strong> & claim your FCC call sign →</a>
-</p>
-</div>
-
-<!-- VIEW 2: REGISTER STEP 1 — IDENTITY -->
-<div id="view-reg-1" data-view="reg-1" class="hidden">
-<div class="step-meta"><span>Step 1 of 3</span><span>Identity</span></div>
-<div class="step-bars">
-<div class="step-bar active"></div>
-<div class="step-bar"></div>
-<div class="step-bar"></div>
-</div>
-
-<h1>Create your Commons account</h1>
-<p class="subtitle">Enter your name, station email, and shared scratch password to begin onboarding.</p>
-
-<form id="reg-form-1">
-<label for="reg-name">Full name</label>
-<input id="reg-name" type="text" placeholder="Alex Rivera" required />
-
-<label for="reg-email">Work email</label>
-<input id="reg-email" type="email" placeholder="alex@station.org" required />
-
-<label for="reg-password">Scratch password</label>
-<input id="reg-password" type="password" placeholder="Enter shared scratch password" required />
-<p class="field-hint">Scratch mode: use dummy test data and the shared prototype gate password.</p>
-
-<div class="btn-pair">
-<button class="secondary-btn" type="button" data-go="login">← Back</button>
-<button class="primary-btn" type="submit">Continue →</button>
-</div>
-</form>
-</div>
-
-<!-- VIEW 3: REGISTER STEP 2 — FCC CALL SIGN & ROLE -->
-<div id="view-reg-2" data-view="reg-2" class="hidden">
-<div class="step-meta"><span>Step 2 of 3</span><span>Station & Call Sign</span></div>
-<div class="step-bars">
-<div class="step-bar done"></div>
-<div class="step-bar active"></div>
-<div class="step-bar"></div>
-</div>
-
-<h1>Claim your FCC call sign</h1>
-<p class="subtitle">Link your account to a public media licensee, collective, or network.</p>
-
-<form id="reg-form-2">
-<label for="reg-callsign">FCC Call Sign</label>
-<input id="reg-callsign" type="text" placeholder="e.g., KUWR-FM" maxlength="12" style="text-transform: uppercase;" required />
-
-<label for="reg-org">Licensee / Organization Name</label>
-<input id="reg-org" type="text" placeholder="e.g., Wyoming Public Media" required />
-
-<label for="reg-role">Commons Role</label>
-<select id="reg-role" required>
-<option value="Station Technical Lead">Station Technical Lead</option>
-<option value="DIFF Grant Administrator">DIFF Grant Administrator</option>
-<option value="General Manager / Executive">General Manager / Executive</option>
-<option value="Broadcast Engineer / IT">Broadcast Engineer / IT</option>
-</select>
-
-<div class="btn-pair">
-<button class="secondary-btn" type="button" data-go="reg-1">← Back</button>
-<button class="primary-btn" type="submit">Review →</button>
-</div>
-</form>
-</div>
-
-<!-- VIEW 4: REGISTER STEP 3 — REVIEW & PROVISION -->
-<div id="view-reg-3" data-view="reg-3" class="hidden">
-<div class="step-meta"><span>Step 3 of 3</span><span>Review & Provision</span></div>
-<div class="step-bars">
-<div class="step-bar done"></div>
-<div class="step-bar done"></div>
-<div class="step-bar active"></div>
-</div>
-
-<h1>Confirm station registration</h1>
-<p class="subtitle">Review your details before provisioning your local scratch profile.</p>
-
-<div class="review-card">
-<div class="review-row"><span class="review-key">Name</span><span class="review-val" id="rev-name">—</span></div>
-<div class="review-row"><span class="review-key">Email</span><span class="review-val" id="rev-email">—</span></div>
-<div class="review-row"><span class="review-key">FCC Call Sign</span><span class="review-val" id="rev-callsign">—</span></div>
-<div class="review-row"><span class="review-key">Organization</span><span class="review-val" id="rev-org">—</span></div>
-<div class="review-row"><span class="review-key">Role</span><span class="review-val" id="rev-role">—</span></div>
-</div>
-
-<div class="btn-pair">
-<button class="secondary-btn" type="button" data-go="reg-2">← Back</button>
-<button class="primary-btn" type="button" id="btn-finish-reg">Complete Registration →</button>
-</div>
-</div>
-</div>
-</section>
-
-<aside class="right-pane">
-<svg class="arc-watermark" viewBox="0 0 300 300" fill="none" aria-hidden="true">
-<path d="M45 145 A120 120 0 0 1 255 145" stroke="#d4a72c" stroke-width="10" stroke-linecap="round" />
-<path d="M80 175 A85 85 0 0 1 220 175" stroke="#b86b24" stroke-width="10" stroke-linecap="round" />
-<path d="M112 205 A53 53 0 0 1 188 205" stroke="#b86b24" stroke-width="10" stroke-linecap="round" />
-<circle cx="150" cy="235" r="8" fill="#b86b24" />
-</svg>
-
-<div class="pillars">
-<div>
-<h2 class="pillar-title">Single Sign-On</h2>
-<p class="pillar-desc">One secure access model across PRX, CDP, and station services</p>
-</div>
-<div>
-<h2 class="pillar-title">Subsidized Infrastructure</h2>
-<p class="pillar-desc">Automated CPB CSG verification and shared tooling</p>
-</div>
-<div>
-<h2 class="pillar-title">Grant Disbursements</h2>
-<p class="pillar-desc">Streamlined DIFF funding and Stripe Connect payouts</p>
-</div>
-</div>
-</aside>
-</div>
-
-<!-- =========================================================
-     2. CLOUDFLARE-STYLE PORTAL WORKSPACE (AUTHENTICATED)
-     ========================================================= -->
-<div id="portal-shell" class="cf-shell hidden">
-  <header class="cf-topbar">
-    <div class="cf-topbar-left">
-      <img class="cf-brand-mini" src="brand/side-dark.svg" alt="PMI" onerror="this.style.display='none';" />
-      <span class="cf-sep">/</span>
-      <span class="cf-zone-pill">
-        <span id="top-station-label">PMI-HQ • Public Media Infrastructure</span>
-        <span class="cf-tier-tag">CSG Eligible</span>
-      </span>
-    </div>
-
-    <div class="cf-topbar-right">
-      <span style="font-size: 0.78rem; color: var(--text-muted);" id="top-user-email">davebwilliams@gmail.com</span>
-      <button type="button" class="cf-top-btn" id="btn-toggle-jwt">OIDC Token</button>
-      <button type="button" class="cf-top-btn" id="btn-logout">Sign out</button>
-    </div>
-  </header>
-
-  <div class="cf-body">
-    <aside class="cf-sidebar">
-      <div class="cf-search-wrap">
-        <input id="sidebar-filter" class="cf-search-input" type="text" placeholder="Quick search..." />
+  <!-- ================= AUTH VIEW ================= -->
+  <section id="auth-view" class="auth-shell">
+    <div class="auth-brand">
+      <div class="brand-lockup">
+        <span class="brand-mark">PMI</span>
+        <span class="brand-divider"></span>
+        <span class="brand-sub">Public Media<br />Infrastructure</span>
       </div>
-      <nav class="cf-nav-list" id="cf-nav-tree" aria-label="Services"></nav>
-    </aside>
 
-    <main class="cf-main">
-      <section id="jwt-drawer" class="jwt-panel hidden">
-        <div class="jwt-panel-header">
-          <span>Simulated Auth0 ID Token Claims (Bearer JWT Payload)</span>
-          <button type="button" class="cf-top-btn" id="btn-close-jwt" style="padding: 0.18rem 0.55rem; font-size: 0.74rem;">Hide</button>
+      <div class="brand-hero">
+        <div class="brand-pill">PMI Digital Commons • Federated Identity Preview</div>
+        <h1>Shared infrastructure and digital commons for public media.</h1>
+        <p>
+          One federated login for station engineering, Digital Infrastructure Future Fund (DIFF) grants,
+          PRX Dovetail &amp; Exchange workflows, and station billing.
+        </p>
+        <ul class="brand-points">
+          <li><span class="dot">→</span><span>Station-scoped OIDC &amp; SAML federation across public radio organizations</span></li>
+          <li><span class="dot">→</span><span>Up to $25,000 DIFF grants for rural, small, and Tribal IP transitions</span></li>
+          <li><span class="dot">→</span><span>Unified access to distribution, podcasting, live streaming, and peer community</span></li>
+        </ul>
+      </div>
+
+      <div class="brand-footer">
+        <span>pmicommons.tech • Prototype Sandbox</span>
+        <span>Auth0 / Okta OIDC Mock</span>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" id="tab-signin" class="auth-tab active">Sign in</button>
+          <button type="button" id="tab-register" class="auth-tab">Register station</button>
         </div>
-        <pre id="jwt-claims-output">{}</pre>
-      </section>
 
-      <div id="cf-detail-canvas"></div>
-    </main>
+        <div id="signin-pane">
+          <h2>Sign in to PMI Commons</h2>
+          <p class="subtitle">Authenticate with your station credentials or federated SSO.</p>
+
+          <div id="seed-chip" class="seed-chip">
+            <span>Test account ready: <strong>davebwilliams@gmail.com</strong></span>
+            <button type="button" id="btn-autofill">Fill</button>
+          </div>
+
+          <form id="signin-form">
+            <div class="form-group">
+              <label for="signin-email">Work email</label>
+              <input id="signin-email" type="email" required placeholder="you@station.org" />
+            </div>
+            <div class="form-group">
+              <label for="signin-password">Password</label>
+              <input id="signin-password" type="password" required placeholder="••••••••••••" />
+            </div>
+            <button type="submit" class="btn-primary">Continue to Portal →</button>
+          </form>
+
+          <div class="sso-row">
+            <button type="button" class="btn-sso" data-sso="auth0">Continue with Auth0</button>
+            <button type="button" class="btn-sso" data-sso="okta">Station SAML / Okta</button>
+          </div>
+        </div>
+
+        <div id="register-pane" class="hidden">
+          <h2>Register a station profile</h2>
+          <p class="subtitle">Create a local test profile in browser storage.</p>
+          <form id="register-form">
+            <div class="form-group">
+              <label for="reg-name">Full name</label>
+              <input id="reg-name" type="text" required placeholder="Jane Doe" />
+            </div>
+            <div class="form-group">
+              <label for="reg-email">Work email</label>
+              <input id="reg-email" type="email" required placeholder="engineer@kxyz.org" />
+            </div>
+            <div class="form-group">
+              <label for="reg-callsign">Station callsign</label>
+              <input id="reg-callsign" type="text" required placeholder="KXYZ-FM" />
+            </div>
+            <div class="form-group">
+              <label for="reg-org">Organization name</label>
+              <input id="reg-org" type="text" required placeholder="Wyoming Public Media" />
+            </div>
+            <div class="form-group">
+              <label for="reg-role">Role</label>
+              <select id="reg-role">
+                <option value="Station Technical Lead">Station Technical Lead</option>
+                <option value="General Manager">General Manager</option>
+                <option value="Director of Engineering">Director of Engineering</option>
+                <option value="Grants & Finance Officer">Grants &amp; Finance Officer</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary">Create Account &amp; Enter →</button>
+          </form>
+        </div>
+
+        <div id="auth-msg" class="auth-msg"></div>
+
+        <div class="auth-footer-tools">
+          <span>Scratch password: <code>ChangeMe123!</code></span>
+          <button type="button" id="btn-reset-mock" class="link-btn">Reset mock store</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PORTAL VIEW ================= -->
+  <section id="portal-view" class="portal-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="btn-logo-home" class="logo-home-btn" title="Return to Overview">
+          <span class="logo-home-mark">PMI</span>
+          <span class="logo-home-sub">Public Media<br />Infrastructure</span>
+        </button>
+
+        <span class="top-slash">/</span>
+
+        <button type="button" id="btn-org-switcher" class="org-switcher-btn" title="Click to switch registered organizations">
+          <span id="top-org-label">Public Media Infrastructure</span>
+          <span id="org-cycle-badge" class="org-cycle-hint">1 / 3 • Switch</span>
+        </button>
+
+        <span id="top-csg-badge" class="badge-pill">CSG Eligible</span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="user-meta" id="top-user-meta"></div>
+        <button type="button" id="btn-token-modal" class="btn-top">OIDC Token</button>
+        <button type="button" id="btn-signout" class="btn-top">Sign out</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <input id="sidebar-search" class="quick-search" type="search" placeholder="Quick search..." />
+
+        <nav class="nav-list" id="nav-list">
+          <!-- Overview -->
+          <button type="button" class="nav-item active" data-route="overview">
+            <span class="nav-item-left">▣ Overview</span>
+          </button>
+
+          <!-- Services -->
+          <div class="nav-section-divider">Services</div>
+
+          <button type="button" class="nav-item" id="toggle-services" data-route="services">
+            <span class="nav-item-left">❖ Services</span>
+            <span class="nav-chevron" id="chev-services">▾</span>
+          </button>
+
+          <div id="group-services" class="nav-group-children">
+            <!-- Grants and Funding -->
+            <button type="button" class="nav-subitem" id="toggle-grants" data-route="grants-funding">
+              <span>Grants and Funding</span>
+              <span class="nav-chevron" id="chev-grants">▾</span>
+            </button>
+
+            <div id="group-grants" class="nav-nested-children">
+              <button type="button" class="nav-leaf" data-route="diff-overview">DIFF (Digital Infrastructure Future Fund)</button>
+              <button type="button" class="nav-leaf" data-route="diff-applications">• Grant Applications</button>
+              <button type="button" class="nav-leaf" data-route="diff-rubric">• 4-Criteria Rubric</button>
+              <button type="button" class="nav-leaf" data-route="diff-review">• 6-Phase Review</button>
+            </div>
+
+            <!-- Podcasts -> PRX Dovetail -->
+            <button type="button" class="nav-subitem" id="toggle-podcasts" data-route="podcasts">
+              <span>Podcasts</span>
+              <span class="nav-chevron" id="chev-podcasts">▾</span>
+            </button>
+            <div id="group-podcasts" class="nav-nested-children">
+              <button type="button" class="nav-leaf" data-route="prx-dovetail">• PRX Dovetail</button>
+            </div>
+
+            <!-- Distribution -> PRX Exchange -->
+            <button type="button" class="nav-subitem" id="toggle-distribution" data-route="distribution">
+              <span>Distribution</span>
+              <span class="nav-chevron" id="chev-distribution">▾</span>
+            </button>
+            <div id="group-distribution" class="nav-nested-children">
+              <button type="button" class="nav-leaf" data-route="prx-exchange">• PRX Exchange</button>
+            </div>
+
+            <!-- Live Streaming (Stub) -->
+            <button type="button" class="nav-subitem" data-route="live-streaming">
+              <span>Live Streaming</span>
+              <span class="badge-pill" style="font-size:0.65rem;padding:0.1rem 0.4rem;">Stub</span>
+            </button>
+          </div>
+
+          <!-- Community -->
+          <button type="button" class="nav-item" data-route="community">
+            <span class="nav-item-left">◈ Community</span>
+          </button>
+
+          <!-- Billing and Payments -->
+          <button type="button" class="nav-item" data-route="billing">
+            <span class="nav-item-left">💳 Billing and Payments</span>
+          </button>
+
+          <!-- Contact at bottom of menu -->
+          <div class="sidebar-bottom">
+            <button type="button" class="nav-item" data-route="contact">
+              <span class="nav-item-left">✉ Contact</span>
+            </button>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="main-pane" id="main-pane"></main>
+    </div>
+  </section>
+
+  <!-- ================= OIDC MODAL ================= -->
+  <div id="token-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <h3 style="margin:0;">Active OIDC ID Token Claims</h3>
+        <button type="button" id="btn-close-modal" class="btn-top">Close</button>
+      </div>
+      <p style="font-size:0.84rem;color:var(--text-muted);margin:0 0 0.75rem;">
+        Simulated JWT payload scoped to your currently selected organization.
+      </p>
+      <pre id="token-json"></pre>
+    </div>
   </div>
-</div>
 
-<!-- Scratch Controls -->
-<div class="scratch-controls">
-  <span>Mock store: <strong id="store-count">0</strong></span>
-  <button type="button" id="btn-reset-mock">Reset</button>
-</div>
+  <script>
+    const USERS_KEY = "pmi_commons_mock_users";
+    const SESSION_KEY = "pmi_commons_mock_session";
+    const SCRATCH_PASSWORD = "ChangeMe123!";
 
-<script>
-const SCRATCH_PASSWORD = "ChangeMe123!";
-const USERS_KEY = "pmi_commons_mock_users";
-const SESSION_KEY = "pmi_commons_active_user";
-
-const DEFAULT_SCRATCH_USER = {
-  id: "seed-dave-pmi",
-  name: "Dave Williams",
-  email: "davebwilliams@gmail.com",
-  callsign: "PMI-HQ",
-  org: "Public Media Infrastructure",
-  role: "Station Technical Lead",
-  provider: "auth0"
-};
-
-let draft = { name: "", email: "", callsign: "", org: "", role: "", provider: "email" };
-let activeNavId = "overview";
-let expandedGroups = { diff: true, ip: false, federation: false, payouts: false, access: false, eas: false };
-
-const NAV_TREE = [
-  { id: "overview", icon: "▣", label: "Overview", children: [] },
-  {
-    id: "diff",
-    icon: "◈",
-    label: "DIFF Grants",
-    badge: "Open",
-    children: [
-      { id: "diff-applications", label: "Grant Applications" },
-      { id: "diff-rubric", label: "4-Criteria Rubric" },
-      { id: "diff-workflow", label: "6-Phase Review" }
-    ]
-  },
-  {
-    id: "ip",
-    icon: "⇄",
-    label: "IP Migration",
-    children: [
-      { id: "ip-circuits", label: "Transport Circuits" },
-      { id: "ip-edge", label: "Edge Receivers" }
-    ]
-  },
-  {
-    id: "federation",
-    icon: "⚿",
-    label: "PRX & CDP SSO",
-    children: [
-      { id: "fed-apps", label: "Connected Apps" },
-      { id: "fed-tokens", label: "OIDC Assertions" }
-    ]
-  },
-  {
-    id: "payouts",
-    icon: "❖",
-    label: "Stripe Connect",
-    children: [
-      { id: "pay-account", label: "Payout Account" },
-      { id: "pay-ledger", label: "Disbursement Ledger" }
-    ]
-  },
-  {
-    id: "access",
-    icon: "⚙",
-    label: "Station Access",
-    children: [
-      { id: "acc-members", label: "Station Directory" },
-      { id: "acc-rbac", label: "3-Tier RBAC Matrix" }
-    ]
-  },
-  {
-    id: "eas",
-    icon: "⛨",
-    label: "NextGen EAS & Security",
-    children: [
-      { id: "eas-cap", label: "CAP / IPAWS Status" },
-      { id: "eas-posture", label: "Security Baseline" }
-    ]
-  }
-];
-
-function hasValidScratchPassword(pw) {
-  return pw === SCRATCH_PASSWORD;
-}
-
-function getViewContent(viewId, user) {
-  const views = {
-    "overview": {
-      breadcrumb: `${user.callsign} / Overview`,
-      title: `${user.callsign} — ${user.org}`,
-      subtitle: "Manage your station's federated identity, subsidized IP infrastructure, and Digital Infrastructure Future Fund (DIFF) grants.",
-      cta: "Start DIFF Application →",
-      ctaTarget: "diff-applications",
-      callout: {
-        title: "Stripe Connect onboarding is required before grant disbursement",
-        body: "Complete your station's 501(c)(3) / EIN verification under Stripe Connect so approved DIFF awards up to $25,000 can disburse automatically."
-      },
-      metrics: [
-        { label: "CPB CSG Verification", val: "Verified • Tier 1", sub: "Active for FY2026" },
-        { label: "DIFF Grant Ceiling", val: "$25,000", sub: "Round 1 Window Open" },
-        { label: "Federated SSO", val: "Active (OIDC)", sub: `Signed in via ${user.provider}` },
-        { label: "Station Role", val: user.role, sub: "Scoped to " + user.callsign }
-      ],
-      tableTitle: "Station Service Readiness",
-      headers: ["Service Domain", "Endpoint / Identifier", "Status", "Action"],
-      rows: [
-        ["DIFF Grant Portal", "grants.pmicommons.tech", "<span class='status-dot'><span class='dot'></span>Eligible ($25k cap)</span>", "diff-applications"],
-        ["C-Band to IP Transport", `${user.callsign.toLowerCase()}.edge.pmicommons.tech`, "<span class='status-dot'><span class='dot'></span>Primary & LTE Ready</span>", "ip-circuits"],
-        ["PRX / CDP Federation", "cdp.publicmedia.tech", "<span class='status-dot'><span class='dot'></span>OIDC Handshake Verified</span>", "fed-apps"],
-        ["Stripe Connect Payouts", "acct_pmi_" + user.callsign.toLowerCase(), "<span class='status-dot'><span class='dot amber'></span>EIN Verification Pending</span>", "pay-account"]
-      ]
-    },
-    "diff-applications": {
-      breadcrumb: `${user.callsign} / DIFF Grants / Grant Applications`,
-      title: "Digital Infrastructure Future Fund (DIFF)",
-      subtitle: "Request up to $25,000 per station for IP connectivity, cybersecurity hardening, or NextGen EAS equipment.",
-      cta: "+ New Draft Application",
-      ctaTarget: "diff-rubric",
-      callout: {
-        title: "Single-proposal cap: $25,000 per CPB CSG licensee",
-        body: "Proposals are evaluated across a 4-criteria scoring rubric (1–3 scale) by a three-person review panel before rank-ordered funding allocation."
-      },
-      metrics: [
-        { label: "Max Award", val: "$25,000", sub: "Zero local match required" },
-        { label: "Eligible Tracks", val: "3 Tracks", sub: "IP, Security, NextGen EAS" },
-        { label: "Drafts on File", val: "1 Draft", sub: `${user.callsign} Connectivity Upgrade` }
-      ],
-      tableTitle: "Station Grant Proposals",
-      headers: ["Proposal ID", "Project Focus", "Requested Amount", "Workflow Stage"],
-      rows: [
-        [`DIFF-2026-${user.callsign}`, "Dual-Path IP Audio Transport & Firewall", "$24,500", "<span class='status-dot'><span class='dot amber'></span>Phase 1: Draft Ready</span>"]
-      ]
-    },
-    "diff-rubric": {
-      breadcrumb: `${user.callsign} / DIFF Grants / 4-Criteria Rubric`,
-      title: "DIFF Evaluation Rubric (1–3 Scale)",
-      subtitle: "Standardized scoring criteria used during Phase 3 three-person panel review.",
-      cta: "View 6-Phase Workflow →",
-      ctaTarget: "diff-workflow",
-      metrics: [
-        { label: "Scoring Scale", val: "1 to 3 Points", sub: "Per criterion" },
-        { label: "Panel Size", val: "3 Reviewers", sub: "Zoom panel evaluation" },
-        { label: "Total Allotment Pool", val: "$900,000", sub: "Rank-ordered award selection" }
-      ],
-      tableTitle: "Rubric Criteria Breakdown",
-      headers: ["Criterion", "Weighting Focus", "Score 3 Benchmark", "Status"],
-      rows: [
-        ["1. Critical Infrastructure Need", "Urgency & single-point-of-failure risk", "Eliminates end-of-life C-band or single-ISP outage risk", "<span class='status-dot'><span class='dot'></span>Published</span>"],
-        ["2. Technical & Operational Readiness", "Architecture & execution feasibility", "Clear BOM, carrier quote, and 6-month install plan", "<span class='status-dot'><span class='dot'></span>Published</span>"],
-        ["3. Community & Service Continuity", "Listener reach & rural/Tribal resilience", "Protects primary local & emergency broadcast service", "<span class='status-dot'><span class='dot'></span>Published</span>"],
-        ["4. Budget Realism & Cost Efficiency", "Quote alignment within $25k cap", "Itemized vendor quotes with sustainable op-ex", "<span class='status-dot'><span class='dot'></span>Published</span>"]
-      ]
-    },
-    "diff-workflow": {
-      breadcrumb: `${user.callsign} / DIFF Grants / 6-Phase Review`,
-      title: "DIFF 6-Phase Review & Execution Lifecycle",
-      subtitle: "End-to-end progression from application intake through six-month post-award check-ins.",
-      cta: "Back to Applications →",
-      ctaTarget: "diff-applications",
-      metrics: [
-        { label: "Current Phase", val: "Phase 1", sub: "Application Submission" },
-        { label: "Execution Window", val: "6 Months", sub: "Post-disbursement check-ins" }
-      ],
-      tableTitle: "Lifecycle Phases",
-      headers: ["Phase", "Stage Name", "Gate / Owner", "Status"],
-      rows: [
-        ["Phase 1", "Application Submission", "Station Technical Lead / Grant Admin", "<span class='status-dot'><span class='dot'></span>Active Window</span>"],
-        ["Phase 2", "Pre-Screen Triage", "CSG eligibility & completeness check", "<span class='status-dot'><span class='dot amber'></span>Upcoming</span>"],
-        ["Phase 3", "3-Person Panel Review", "4-criteria rubric scoring & executive review", "<span class='status-dot'><span class='dot amber'></span>Upcoming</span>"],
-        ["Phase 4–6", "Pool Ranking, Award & 6-Mo Check-Ins", "Stripe Connect payout & milestone verification", "<span class='status-dot'><span class='dot amber'></span>Upcoming</span>"]
-      ]
-    },
-    "ip-circuits": {
-      breadcrumb: `${user.callsign} / IP Migration / Transport Circuits`,
-      title: "C-Band Satellite to IP Transport Circuits",
-      subtitle: "Manage primary fiber/broadband transport, cellular failover, and encrypted multicast/unicast audio delivery.",
-      cta: "Inspect Edge Receivers →",
-      ctaTarget: "ip-edge",
-      metrics: [
-        { label: "Primary Path", val: "Fiber WAN", sub: "14 ms RTT to PMI Core" },
-        { label: "Failover Path", val: "5G / LTE Edge", sub: "Warm standby ready" },
-        { label: "Packet Loss (24h)", val: "0.00%", sub: "FEC enabled" }
-      ],
-      tableTitle: "Configured Station Paths",
-      headers: ["Interface", "Transport Type", "Tunnel Protocol", "Health"],
-      rows: [
-        ["wan0 (Primary)", "Station ISP Fiber", "WireGuard / SRT Multicast", "<span class='status-dot'><span class='dot'></span>Healthy</span>"],
-        ["wwan0 (Backup)", "Subsidized Cellular Kit", "IPsec Failover Tunnel", "<span class='status-dot'><span class='dot'></span>Standby Ready</span>"]
-      ]
-    },
-    "ip-edge": {
-      breadcrumb: `${user.callsign} / IP Migration / Edge Receivers`,
-      title: "Managed Edge Audio Receivers",
-      subtitle: "Hardware and virtualized IP stream receivers registered to " + user.callsign + ".",
-      cta: "Back to Circuits →",
-      ctaTarget: "ip-circuits",
-      metrics: [
-        { label: "Provisioned Nodes", val: "2 Units", sub: "Main Studio + Transmitter" },
-        { label: "Firmware Baseline", val: "v2.4.1-pmi", sub: "Auto-patching enabled" }
-      ],
-      tableTitle: "Registered Devices",
-      headers: ["Device Hostname", "Site Location", "Primary Stream", "Status"],
-      rows: [
-        [`rx1-${user.callsign.toLowerCase()}`, "Main Control Room", "PRX / NPR Live Feed A", "<span class='status-dot'><span class='dot'></span>Online</span>"],
-        [`rx2-${user.callsign.toLowerCase()}`, "Transmitter Shack", "STL Backup Feed B", "<span class='status-dot'><span class='dot'></span>Online</span>"]
-      ]
-    },
-    "fed-apps": {
-      breadcrumb: `${user.callsign} / PRX & CDP SSO / Connected Apps`,
-      title: "Federated Single Sign-On Applications",
-      subtitle: "Downstream public media platforms trusting your PMI Digital Commons OIDC identity token.",
-      cta: "Inspect OIDC Assertions →",
-      ctaTarget: "fed-tokens",
-      metrics: [
-        { label: "Identity Broker", val: "Auth0 OIDC", sub: "PKCE + Custom Claims" },
-        { label: "Connected Services", val: "4 Platforms", sub: "Zero password reuse" }
-      ],
-      tableTitle: "Authorized Relying Parties",
-      headers: ["Application", "Protocol", "Mapped Station Scope", "Federation Status"],
-      rows: [
-        ["PRX Exchange & Dovetail", "OIDC / OAuth 2.0", `${user.callsign}:producer`, "<span class='status-dot'><span class='dot'></span>Connected</span>"],
-        ["Content Distribution Portal (CDP)", "SAML 2.0 / OIDC", `${user.callsign}:traffic`, "<span class='status-dot'><span class='dot'></span>Connected</span>"],
-        ["PMI DIFF Grant Portal", "OIDC (JWT)", `${user.callsign}:grant_admin`, "<span class='status-dot'><span class='dot'></span>Connected</span>"]
-      ]
-    },
-    "fed-tokens": {
-      breadcrumb: `${user.callsign} / PRX & CDP SSO / OIDC Assertions`,
-      title: "OIDC Claims & Call Sign Mapping",
-      subtitle: "Custom namespaced claims injected into your ID and Access tokens at login.",
-      cta: "Toggle Raw JWT Drawer",
-      ctaTarget: "toggle-jwt",
-      metrics: [
-        { label: "Issuer", val: "Auth0 Tenant", sub: "RS256 signed JWT" },
-        { label: "Call Sign Claim", val: user.callsign, sub: "Verified organization scope" }
-      ],
-      tableTitle: "Active Session Claims",
-      headers: ["Claim Key", "Resolved Value", "Purpose"],
-      rows: [
-        ["sub", `${user.provider}|${user.id}`, "Federated subject identifier"],
-        ["https://pmicommons.tech/call_sign", user.callsign, "Authorizes station-level tenancy"],
-        ["https://pmicommons.tech/roles", user.role, "Enforces downstream RBAC permissions"]
-      ]
-    },
-    "pay-account": {
-      breadcrumb: `${user.callsign} / Stripe Connect / Payout Account`,
-      title: "Stripe Connect Station Payout Account",
-      subtitle: "Manage ACH settlement banking and tax verification for direct DIFF grant disbursements.",
-      cta: "View Ledger →",
-      ctaTarget: "pay-ledger",
-      callout: {
-        title: "Action needed: Complete Stripe Express KYC & EIN verification",
-        body: "Your station profile is provisioned, but ACH payouts remain paused until an authorized officer submits EIN and bank routing details."
-      },
-      metrics: [
-        { label: "Account ID", val: "acct_" + user.callsign.toLowerCase(), sub: "Stripe Connect Express" },
-        { label: "Payout Schedule", val: "Milestone ACH", sub: "T+2 business days" }
-      ],
-      tableTitle: "Verification Checklist",
-      headers: ["Requirement", "Entity", "Status"],
-      rows: [
-        ["CPB CSG Grantee Match", user.org, "<span class='status-dot'><span class='dot'></span>Verified</span>"],
-        ["IRS 501(c)(3) / Governmental EIN", user.org, "<span class='status-dot'><span class='dot amber'></span>Pending Officer Input</span>"],
-        ["Operating Checking Account (ACH)", user.org, "<span class='status-dot'><span class='dot amber'></span>Not Linked</span>"]
-      ]
-    },
-    "pay-ledger": {
-      breadcrumb: `${user.callsign} / Stripe Connect / Disbursement Ledger`,
-      title: "Grant Disbursement Ledger",
-      subtitle: "Historical and scheduled electronic transfers from PMI to " + user.org + ".",
-      cta: "Back to Payout Account →",
-      ctaTarget: "pay-account",
-      metrics: [
-        { label: "Total Disbursed (YTD)", val: "$0.00", sub: "No completed payouts yet" },
-        { label: "Pending Tranches", val: "$0.00", sub: "Awaiting grant award" }
-      ],
-      tableTitle: "Transfer History",
-      headers: ["Transfer ID", "Grant Reference", "Amount", "Settlement Status"],
-      rows: [
-        ["—", "No disbursements recorded yet", "$0.00", "<span class='status-dot'><span class='dot amber'></span>Awaiting Award</span>"]
-      ]
-    },
-    "acc-members": {
-      breadcrumb: `${user.callsign} / Station Access / Station Directory`,
-      title: "Station Operators & Directory",
-      subtitle: "Users authorized under " + user.callsign + " (" + user.org + ").",
-      cta: "View RBAC Matrix →",
-      ctaTarget: "acc-rbac",
-      metrics: [
-        { label: "Active Operators", val: "1 User", sub: "Synced from local store" },
-        { label: "Domain Auto-Join", val: "@" + user.email.split("@")[1], sub: "Verified email domain" }
-      ],
-      tableTitle: "Authorized Personnel",
-      headers: ["Name", "Email", "Assigned Role", "Identity Provider"],
-      rows: [
-        [user.name, user.email, user.role, user.provider]
-      ]
-    },
-    "acc-rbac": {
-      breadcrumb: `${user.callsign} / Station Access / 3-Tier RBAC Matrix`,
-      title: "3-Tier Role-Based Access Control (RBAC)",
-      subtitle: "Standardized permission boundaries across all PMI Digital Commons services.",
-      cta: "Back to Directory →",
-      ctaTarget: "acc-members",
-      metrics: [
-        { label: "Access Model", val: "3 Tiers", sub: "Admin, User, Viewer" },
-        { label: "Your Active Role", val: user.role, sub: "Applied to session JWT" }
-      ],
-      tableTitle: "Role Capabilities",
-      headers: ["Tier", "Grant & Financial Scope", "Technical & SSO Scope"],
-      rows: [
-        ["Admin", "Submit DIFF grants, manage Stripe Connect & invite users", "Full station config & IdP domain rules"],
-        ["User", "Draft DIFF proposals & upload quotes", "Manage IP circuits, edge receivers & CDP SSO"],
-        ["Viewer", "Read-only grant status & compliance reports", "Read-only telemetry & directory view"]
-      ]
-    },
-    "eas-cap": {
-      breadcrumb: `${user.callsign} / NextGen EAS & Security / CAP / IPAWS Status`,
-      title: "NextGen EAS & CAP Alerting Readiness",
-      subtitle: "Common Alerting Protocol (CAP) polling health and IPAWS certificate status for " + user.callsign + ".",
-      cta: "Security Baseline →",
-      ctaTarget: "eas-posture",
-      metrics: [
-        { label: "IPAWS Aggregator", val: "Connected", sub: "Polling every 30s" },
-        { label: "CAP Digital Signature", val: "Valid", sub: "Expires Nov 2027" }
-      ],
-      tableTitle: "Alerting Endpoints",
-      headers: ["Feed Source", "Transport", "Last Poll", "Status"],
-      rows: [
-        ["FEMA IPAWS Open", "HTTPS / TLS 1.3", "Just now", "<span class='status-dot'><span class='dot'></span>Healthy</span>"],
-        ["State Emergency Management CAP", "HTTPS / TLS 1.3", "14s ago", "<span class='status-dot'><span class='dot'></span>Healthy</span>"]
-      ]
-    },
-    "eas-posture": {
-      breadcrumb: `${user.callsign} / NextGen EAS & Security / Security Baseline`,
-      title: "Station Edge & Identity Security Baseline",
-      subtitle: "Core security controls verified through PMI Digital Commons.",
-      cta: "CAP / IPAWS Status →",
-      ctaTarget: "eas-cap",
-      metrics: [
-        { label: "MFA Enforcement", val: "Enabled", sub: "Required for Admin & Grant roles" },
-        { label: "DNSSEC / TLS", val: "Verified", sub: "Strict transport security" }
-      ],
-      tableTitle: "Security Controls",
-      headers: ["Control", "Standard", "Compliance"],
-      rows: [
-        ["Federated MFA", "Phishing-resistant / OIDC MFA", "<span class='status-dot'><span class='dot'></span>Compliant</span>"],
-        ["Encrypted Audio Transport", "WireGuard / SRT AES-256", "<span class='status-dot'><span class='dot'></span>Compliant</span>"]
-      ]
-    }
-  };
-  return views[viewId] || views["overview"];
-}
-
-function loadUsers() {
-  try {
-    const raw = localStorage.getItem(USERS_KEY);
-    if (raw === null) {
-      const seeded = [DEFAULT_SCRATCH_USER];
-      localStorage.setItem(USERS_KEY, JSON.stringify(seeded));
-      return seeded;
-    }
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [DEFAULT_SCRATCH_USER];
-  }
-}
-
-function saveUsers(users) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users));
-  updateStoreBadge();
-}
-
-function setNotice(text, type = "") {
-  const el = document.getElementById("notice-box");
-  if (!text) {
-    el.className = "notice hidden";
-    el.textContent = "";
-    return;
-  }
-  el.textContent = text;
-  el.className = `notice ${type}`.trim();
-}
-
-function updateStoreBadge() {
-  document.getElementById("store-count").textContent = loadUsers().length;
-}
-
-function renderQuickChips() {
-  const users = loadUsers();
-  const container = document.getElementById("quick-accounts");
-  const chips = document.getElementById("quick-account-chips");
-  chips.innerHTML = "";
-  if (!users.length) {
-    container.classList.add("hidden");
-    return;
-  }
-  container.classList.remove("hidden");
-  users.forEach((u) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "chip-btn";
-    btn.textContent = `${u.callsign} • ${u.email}`;
-    btn.addEventListener("click", () => {
-      document.getElementById("email").value = u.email;
-    });
-    chips.appendChild(btn);
-  });
-}
-
-function switchView(name) {
-  setNotice("");
-  document.querySelectorAll("[data-view]").forEach((v) => {
-    v.classList.toggle("hidden", v.getAttribute("data-view") !== name);
-  });
-  if (name === "login") renderQuickChips();
-}
-
-function renderSidebar(user, filterText = "") {
-  const container = document.getElementById("cf-nav-tree");
-  container.innerHTML = "";
-  const q = filterText.trim().toLowerCase();
-
-  NAV_TREE.forEach((group) => {
-    const matchingChildren = group.children.filter(
-      (c) => !q || c.label.toLowerCase().includes(q) || group.label.toLowerCase().includes(q)
-    );
-    const parentMatches = !q || group.label.toLowerCase().includes(q) || matchingChildren.length > 0;
-    if (!parentMatches) return;
-
-    const groupEl = document.createElement("div");
-    groupEl.className = "cf-nav-group";
-
-    const isOpen = q ? true : !!expandedGroups[group.id];
-    const isParentActive =
-      activeNavId === group.id || group.children.some((c) => c.id === activeNavId);
-
-    const parentBtn = document.createElement("button");
-    parentBtn.type = "button";
-    parentBtn.className = `cf-nav-parent ${isParentActive && !group.children.length ? "active" : ""}`;
-    parentBtn.innerHTML = `
-      <span class="cf-parent-left">
-        <span class="cf-icon">${group.icon}</span>
-        <span>${group.label}</span>
-        ${group.badge ? `<span class="cf-badge-new">${group.badge}</span>` : ""}
-      </span>
-      ${group.children.length ? `<span class="cf-chevron ${isOpen ? "open" : ""}">›</span>` : ""}
-    `;
-
-    parentBtn.addEventListener("click", () => {
-      if (!group.children.length) {
-        activeNavId = group.id;
-        renderSidebar(user, document.getElementById("sidebar-filter").value);
-        renderDetailCanvas(user);
-      } else {
-        expandedGroups[group.id] = !expandedGroups[group.id];
-        if (expandedGroups[group.id] && !group.children.some((c) => c.id === activeNavId)) {
-          activeNavId = group.children[0].id;
+    const DEFAULT_SCRATCH_USER = {
+      email: "davebwilliams@gmail.com",
+      name: "Dave Williams",
+      callsign: "PMI-HQ",
+      org: "Public Media Infrastructure",
+      role: "Station Technical Lead",
+      provider: "auth0",
+      organizations: [
+        {
+          id: "pmi-hq",
+          callsign: "PMI-HQ",
+          name: "Public Media Infrastructure",
+          role: "Station Technical Lead",
+          csgStatus: "CSG Eligible",
+          tier: "Tier 1 • Network Steward",
+          stripeStatus: "Connected • Payouts Active"
+        },
+        {
+          id: "wypr-casper",
+          callsign: "KUWR-FM",
+          name: "Wyoming Public Media",
+          role: "Consulting Systems Architect",
+          csgStatus: "CSG Verified",
+          tier: "Tier 1 • Small / Rural",
+          stripeStatus: "Onboarding Pending"
+        },
+        {
+          id: "rmc-coop",
+          callsign: "RMC-NET",
+          name: "Rocky Mountain Public Radio Collective",
+          role: "Technical Advisor",
+          csgStatus: "CSG Eligible",
+          tier: "Regional Collective",
+          stripeStatus: "Connected • Payouts Active"
         }
-        renderSidebar(user, document.getElementById("sidebar-filter").value);
-        renderDetailCanvas(user);
+      ],
+      activeOrgIndex: 0
+    };
+
+    const DIFF_RUBRIC = [
+      { criterion: "1. Infrastructure Urgency & C-Band / IP Readiness", weight: "30%", desc: "Replaces end-of-life satellite receive gear, single-point-of-failure STL links, or unpatched edge routing." },
+      { criterion: "2. Community & Rural / Tribal Service Impact", weight: "30%", desc: "Demonstrates essential local news, emergency alerting (NextGen EAS), or underserved rural/Tribal coverage." },
+      { criterion: "3. Technical Architecture & Replicability", weight: "25%", desc: "Aligns with PMI reference patterns so neighboring stations can replicate the deployment." },
+      { criterion: "4. Budget Realism & Sustainability", weight: "15%", desc: "Clear vendor quotes up to $25,000 cap with ongoing operational support plan." }
+    ];
+
+    const DIFF_PHASES = [
+      { phase: "Phase 1", title: "Intake & Eligibility Check", detail: "Automated verification of CPB CSG status, EIN, and station callsign." },
+      { phase: "Phase 2", title: "Technical Triage", detail: "PMI engineering validates IP connectivity, firewall/SASE posture, and BOM." },
+      { phase: "Phase 3", title: "Peer & Advisor Scoring", detail: "Station Advisors Committee scores against the 4-criteria rubric." },
+      { phase: "Phase 4", title: "Award Calibration", detail: "Portfolio balancing across rural, Tribal, and small-market applicants." },
+      { phase: "Phase 5", title: "Stripe Connect Disbursement", detail: "Direct ACH transfer upon executed grant agreement." },
+      { phase: "Phase 6", title: "Closeout & Blueprint Share", detail: "Post-install verification and publication to the PMI Commons library." }
+    ];
+
+    let activeRoute = "overview";
+    let diffApplications = [
+      { id: "DIFF-2026-014", title: "Redundant Dual-WAN IP STL & NextGen EAS Gateway", amount: "$22,400", status: "Under Review (Phase 3)" },
+      { id: "DIFF-2026-009", title: "Xperi / PRX IP Receiver Transition Rack", amount: "$14,850", status: "Approved • Ready for Payout" }
+    ];
+
+    function normalizeUser(u) {
+      if (!u.organizations || !Array.isArray(u.organizations) || u.organizations.length === 0) {
+        u.organizations = [
+          {
+            id: (u.callsign || "org-1").toLowerCase(),
+            callsign: u.callsign || "STN-1",
+            name: u.org || "Member Public Station",
+            role: u.role || "Station Technical Lead",
+            csgStatus: "CSG Eligible",
+            tier: "Tier 1",
+            stripeStatus: "Onboarding Pending"
+          },
+          {
+            id: "pmi-commons-guest",
+            callsign: "PMI-NET",
+            name: "Public Media Infrastructure Sandbox",
+            role: "Partner Engineer",
+            csgStatus: "CSG Eligible",
+            tier: "Sandbox",
+            stripeStatus: "Connected"
+          }
+        ];
       }
+      if (typeof u.activeOrgIndex !== "number" || u.activeOrgIndex >= u.organizations.length) {
+        u.activeOrgIndex = 0;
+      }
+      return u;
+    }
+
+    function loadUsers() {
+      try {
+        const raw = localStorage.getItem(USERS_KEY);
+        if (raw === null) {
+          localStorage.setItem(USERS_KEY, JSON.stringify([DEFAULT_SCRATCH_USER]));
+          return [normalizeUser({ ...DEFAULT_SCRATCH_USER })];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed.map(normalizeUser) : [normalizeUser({ ...DEFAULT_SCRATCH_USER })];
+      } catch (e) {
+        localStorage.setItem(USERS_KEY, JSON.stringify([DEFAULT_SCRATCH_USER]));
+        return [normalizeUser({ ...DEFAULT_SCRATCH_USER })];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function getSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        return raw ? normalizeUser(JSON.parse(raw)) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setSession(user) {
+      const normalized = normalizeUser(user);
+      localStorage.setItem(SESSION_KEY, JSON.stringify(normalized));
+      const users = loadUsers();
+      const idx = users.findIndex(item => item.email.toLowerCase() === normalized.email.toLowerCase());
+      if (idx >= 0) {
+        users[idx] = normalized;
+        saveUsers(users);
+      }
+    }
+
+    function getActiveOrg(user) {
+      return user.organizations[user.activeOrgIndex || 0];
+    }
+
+    /* ================= AUTH HANDLERS ================= */
+    const tabSignin = document.getElementById("tab-signin");
+    const tabRegister = document.getElementById("tab-register");
+    const signinPane = document.getElementById("signin-pane");
+    const registerPane = document.getElementById("register-pane");
+    const authMsg = document.getElementById("auth-msg");
+
+    tabSignin.addEventListener("click", () => {
+      tabSignin.classList.add("active");
+      tabRegister.classList.remove("active");
+      signinPane.classList.remove("hidden");
+      registerPane.classList.add("hidden");
+      authMsg.textContent = "";
     });
 
-    groupEl.appendChild(parentBtn);
+    tabRegister.addEventListener("click", () => {
+      tabRegister.classList.add("active");
+      tabSignin.classList.remove("active");
+      registerPane.classList.remove("hidden");
+      signinPane.classList.add("hidden");
+      authMsg.textContent = "";
+    });
 
-    if (group.children.length && isOpen) {
-      const subList = document.createElement("div");
-      subList.className = "cf-sublist";
-      matchingChildren.forEach((child) => {
-        const subBtn = document.createElement("button");
-        subBtn.type = "button";
-        subBtn.className = `cf-subitem ${activeNavId === child.id ? "active" : ""}`;
-        subBtn.textContent = child.label;
-        subBtn.addEventListener("click", () => {
-          activeNavId = child.id;
-          renderSidebar(user, document.getElementById("sidebar-filter").value);
-          renderDetailCanvas(user);
-        });
-        subList.appendChild(subBtn);
+    document.getElementById("btn-autofill").addEventListener("click", () => {
+      document.getElementById("signin-email").value = "davebwilliams@gmail.com";
+      document.getElementById("signin-password").value = SCRATCH_PASSWORD;
+      authMsg.textContent = "";
+    });
+
+    document.getElementById("signin-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("signin-email").value.trim().toLowerCase();
+      const password = document.getElementById("signin-password").value;
+      if (password !== SCRATCH_PASSWORD) {
+        authMsg.textContent = "Invalid password. Use scratch password: ChangeMe123!";
+        return;
+      }
+      const users = loadUsers();
+      const found = users.find(u => u.email.toLowerCase() === email);
+      if (!found) {
+        authMsg.textContent = "No account found for that email. Register a station profile or use davebwilliams@gmail.com.";
+        return;
+      }
+      setSession(found);
+      enterPortal();
+    });
+
+    document.querySelectorAll("[data-sso]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const users = loadUsers();
+        const user = users[0];
+        user.provider = btn.getAttribute("data-sso");
+        setSession(user);
+        enterPortal();
       });
-      groupEl.appendChild(subList);
-    }
+    });
 
-    container.appendChild(groupEl);
-  });
-}
+    document.getElementById("register-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value.trim();
+      const email = document.getElementById("reg-email").value.trim().toLowerCase();
+      const callsign = document.getElementById("reg-callsign").value.trim().toUpperCase();
+      const org = document.getElementById("reg-org").value.trim();
+      const role = document.getElementById("reg-role").value;
 
-function renderDetailCanvas(user) {
-  const data = getViewContent(activeNavId, user);
-  const canvas = document.getElementById("cf-detail-canvas");
-
-  const calloutHtml = data.callout
-    ? `
-      <div class="cf-callout">
-        <div class="cf-callout-icon">⚠</div>
-        <div>
-          <div class="cf-callout-title">${data.callout.title}</div>
-          <div class="cf-callout-body">${data.callout.body}</div>
-        </div>
-      </div>`
-    : "";
-
-  const metricsHtml = data.metrics
-    .map(
-      (m) => `
-      <div class="cf-metric-card">
-        <div class="cf-metric-label">${m.label}</div>
-        <div class="cf-metric-val">${m.val}</div>
-        <div class="cf-metric-sub">${m.sub}</div>
-      </div>`
-    )
-    .join("");
-
-  const headersHtml = data.headers.map((h) => `<th>${h}</th>`).join("");
-  const rowsHtml = data.rows
-    .map((row) => {
-      const cells = row
-        .map((cell, idx) => {
-          if (idx === row.length - 1 && data.headers[idx] === "Action") {
-            return `<td><button type="button" class="cf-top-btn" data-jump="${cell}">Open →</button></td>`;
+      const users = loadUsers();
+      const newUser = normalizeUser({
+        email,
+        name,
+        callsign,
+        org,
+        role,
+        provider: "auth0",
+        organizations: [
+          {
+            id: callsign.toLowerCase(),
+            callsign,
+            name: org,
+            role,
+            csgStatus: "CSG Eligible",
+            tier: "Tier 1",
+            stripeStatus: "Onboarding Pending"
+          },
+          {
+            id: "pmi-hq",
+            callsign: "PMI-HQ",
+            name: "Public Media Infrastructure",
+            role: "Network Member",
+            csgStatus: "CSG Eligible",
+            tier: "Commons Member",
+            stripeStatus: "Connected"
           }
-          return `<td>${cell}</td>`;
-        })
-        .join("");
-      return `<tr>${cells}</tr>`;
-    })
-    .join("");
+        ],
+        activeOrgIndex: 0
+      });
 
-  canvas.innerHTML = `
-    <div class="cf-breadcrumb">${data.breadcrumb}</div>
-    <div class="cf-page-header">
-      <div>
-        <h2>${data.title}</h2>
-        <p>${data.subtitle}</p>
-      </div>
-      <button type="button" class="cf-action-btn" id="btn-canvas-cta">${data.cta}</button>
-    </div>
+      const existingIdx = users.findIndex(u => u.email.toLowerCase() === email);
+      if (existingIdx >= 0) users[existingIdx] = newUser;
+      else users.push(newUser);
+      saveUsers(users);
+      setSession(newUser);
+      enterPortal();
+    });
 
-    ${calloutHtml}
+    document.getElementById("btn-reset-mock").addEventListener("click", () => {
+      localStorage.setItem(USERS_KEY, JSON.stringify([DEFAULT_SCRATCH_USER]));
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("signin-email").value = "davebwilliams@gmail.com";
+      document.getElementById("signin-password").value = SCRATCH_PASSWORD;
+      authMsg.style.color = "#065f46";
+      authMsg.textContent = "Mock store reset. Default user davebwilliams@gmail.com restored.";
+    });
 
-    <div class="cf-metrics">${metricsHtml}</div>
-
-    <div class="cf-panel">
-      <div class="cf-panel-head">
-        <span class="cf-panel-title">${data.tableTitle}</span>
-        <span style="font-size: 0.78rem; color: var(--text-muted);">${user.org} (${user.callsign})</span>
-      </div>
-      <table class="cf-table">
-        <thead><tr>${headersHtml}</tr></thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    </div>
-  `;
-
-  document.getElementById("btn-canvas-cta").addEventListener("click", () => {
-    if (data.ctaTarget === "toggle-jwt") {
-      document.getElementById("jwt-drawer").classList.toggle("hidden");
-      return;
+    /* ================= PORTAL NAVIGATION & ORG CYCLING ================= */
+    function updateTopbar() {
+      const user = getSession();
+      if (!user) return;
+      const org = getActiveOrg(user);
+      document.getElementById("top-org-label").textContent = org.name;
+      const badge = document.getElementById("org-cycle-badge");
+      if (user.organizations.length > 1) {
+        badge.textContent = `${user.activeOrgIndex + 1} / ${user.organizations.length} • Switch org`;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+      document.getElementById("top-csg-badge").textContent = org.csgStatus;
+      document.getElementById("top-user-meta").innerHTML = `${user.email}<br /><strong>${org.role}</strong> (${org.callsign})`;
     }
-    navigateToId(data.ctaTarget, user);
-  });
 
-  canvas.querySelectorAll("[data-jump]").forEach((btn) => {
-    btn.addEventListener("click", () => navigateToId(btn.getAttribute("data-jump"), user));
-  });
-}
+    document.getElementById("btn-logo-home").addEventListener("click", () => {
+      navigateTo("overview");
+    });
 
-function navigateToId(targetId, user) {
-  activeNavId = targetId;
-  NAV_TREE.forEach((g) => {
-    if (g.children.some((c) => c.id === targetId)) {
-      expandedGroups[g.id] = true;
+    document.getElementById("btn-org-switcher").addEventListener("click", () => {
+      const user = getSession();
+      if (!user || !user.organizations || user.organizations.length <= 1) return;
+      user.activeOrgIndex = (user.activeOrgIndex + 1) % user.organizations.length;
+      setSession(user);
+      updateTopbar();
+      renderRoute(activeRoute);
+    });
+
+    document.getElementById("btn-signout").addEventListener("click", () => {
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("portal-view").classList.add("hidden");
+      document.getElementById("auth-view").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-token-modal").addEventListener("click", () => {
+      const user = getSession();
+      const org = getActiveOrg(user);
+      const claims = {
+        iss: "https://auth.pmicommons.tech/",
+        sub: `auth0|${user.email}`,
+        aud: "https://api.pmicommons.tech",
+        email: user.email,
+        name: user.name,
+        active_org_id: org.id,
+        active_org_name: org.name,
+        callsign: org.callsign,
+        role: org.role,
+        csg_status: org.csgStatus,
+        registered_orgs: user.organizations.map(o => ({ id: o.id, name: o.name, callsign: o.callsign }))
+      };
+      document.getElementById("token-json").textContent = JSON.stringify(claims, null, 2);
+      document.getElementById("token-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-close-modal").addEventListener("click", () => {
+      document.getElementById("token-modal").classList.add("hidden");
+    });
+
+    function wireCollapsible(toggleId, groupId, chevId) {
+      const btn = document.getElementById(toggleId);
+      const grp = document.getElementById(groupId);
+      const chev = document.getElementById(chevId);
+      if (!btn || !grp) return;
+      btn.addEventListener("click", () => {
+        const isHidden = grp.classList.toggle("hidden");
+        if (chev) chev.textContent = isHidden ? "▸" : "▾";
+      });
     }
-  });
-  renderSidebar(user, document.getElementById("sidebar-filter").value);
-  renderDetailCanvas(user);
-}
 
-function enterPortal(user) {
-  localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    wireCollapsible("toggle-services", "group-services", "chev-services");
+    wireCollapsible("toggle-grants", "group-grants", "chev-grants");
+    wireCollapsible("toggle-podcasts", "group-podcasts", "chev-podcasts");
+    wireCollapsible("toggle-distribution", "group-distribution", "chev-distribution");
 
-  document.getElementById("auth-shell").classList.add("hidden");
-  document.getElementById("portal-shell").classList.remove("hidden");
+    document.querySelectorAll("[data-route]").forEach(el => {
+      el.addEventListener("click", () => {
+        const route = el.getAttribute("data-route");
+        navigateTo(route);
+      });
+    });
 
-  document.getElementById("top-station-label").textContent = `${user.callsign} • ${user.org}`;
-  document.getElementById("top-user-email").textContent = `${user.email} (${user.role})`;
+    document.getElementById("sidebar-search").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll("#nav-list button[data-route]").forEach(btn => {
+        const txt = btn.textContent.toLowerCase();
+        btn.style.display = !q || txt.includes(q) ? "" : "none";
+      });
+    });
 
-  const claims = {
-    iss: "https://pmi-commons-dev.us.auth0.com/",
-    sub: `${user.provider}|${user.id}`,
-    aud: "https://api.pmicommons.tech",
-    name: user.name,
-    email: user.email,
-    email_verified: true,
-    "https://pmicommons.tech/call_sign": user.callsign,
-    "https://pmicommons.tech/org": user.org,
-    "https://pmicommons.tech/roles": [user.role],
-    "https://pmicommons.tech/csg_eligible": true
-  };
-  document.getElementById("jwt-claims-output").textContent = JSON.stringify(claims, null, 2);
+    function navigateTo(route) {
+      activeRoute = route;
+      document.querySelectorAll("#nav-list [data-route]").forEach(el => {
+        el.classList.toggle("active", el.getAttribute("data-route") === route);
+      });
+      renderRoute(route);
+    }
 
-  activeNavId = "overview";
-  renderSidebar(user);
-  renderDetailCanvas(user);
-}
+    function renderRoute(route) {
+      const user = getSession();
+      const org = getActiveOrg(user);
+      const main = document.getElementById("main-pane");
 
-function exitPortal() {
-  localStorage.removeItem(SESSION_KEY);
-  document.getElementById("portal-shell").classList.add("hidden");
-  document.getElementById("jwt-drawer").classList.add("hidden");
-  document.getElementById("auth-shell").classList.remove("hidden");
-  switchView("login");
-}
+      if (route === "overview") {
+        main.innerHTML = `
+          <div class="breadcrumb">${org.callsign} / Overview</div>
+          <h1 class="page-title">${org.name}</h1>
+          <p class="page-desc">
+            Manage your station's federated identity, shared distribution &amp; podcasting services,
+            Digital Infrastructure Future Fund (DIFF) grants, and billing preferences.
+          </p>
 
-// Navigation buttons
-document.querySelectorAll("[data-go]").forEach((btn) => {
-  btn.addEventListener("click", () => switchView(btn.getAttribute("data-go")));
-});
+          <div class="action-row">
+            <button type="button" class="btn-dark" onclick="navigateTo('diff-applications')">Start DIFF Application →</button>
+            <button type="button" class="btn-outline" onclick="navigateTo('services')">Explore PMI Services</button>
+            <button type="button" class="btn-outline" onclick="navigateTo('billing')">Billing &amp; Payouts</button>
+          </div>
 
-document.getElementById("link-create-account").addEventListener("click", (e) => {
-  e.preventDefault();
-  const typed = document.getElementById("email").value.trim();
-  if (typed) document.getElementById("reg-email").value = typed;
-  switchView("reg-1");
-});
+          <div class="callout-amber">
+            <div>⚠️</div>
+            <div>
+              <strong>Stripe Connect &amp; Billing profile status: ${org.stripeStatus}</strong>
+              <p>Verify your organization's 501(c)(3) / EIN and payment method under Billing and Payments to receive DIFF grant disbursements up to $25,000 or settle shared service invoices.</p>
+            </div>
+          </div>
 
-document.getElementById("btn-sso-google").addEventListener("click", () => {
-  const firstUser = loadUsers()[0];
-  if (firstUser) {
-    enterPortal({ ...firstUser, provider: "google-oauth2" });
-  } else {
-    draft.provider = "google-oauth2";
-    switchView("reg-1");
-    setNotice("No mock user stored yet—complete this quick registration to test Google SSO.", "success");
-  }
-});
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">CPB CSG Verification</div>
+              <div class="kpi-value">${org.csgStatus}</div>
+              <div class="kpi-sub">${org.tier}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">DIFF Grant Ceiling</div>
+              <div class="kpi-value">$25,000</div>
+              <div class="kpi-sub">Round 1 Window Open</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Federated SSO</div>
+              <div class="kpi-value">Active (OIDC)</div>
+              <div class="kpi-sub">Signed in via ${user.provider}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Registered Organizations</div>
+              <div class="kpi-value">${user.organizations.length} Orgs</div>
+              <div class="kpi-sub">Click org name in header to cycle</div>
+            </div>
+          </div>
 
-document.getElementById("btn-sso-entra").addEventListener("click", () => {
-  const firstUser = loadUsers()[0];
-  if (firstUser) {
-    enterPortal({ ...firstUser, provider: "waad" });
-  } else {
-    draft.provider = "waad";
-    switchView("reg-1");
-    setNotice("No mock user stored yet—complete this quick registration to test Entra SSO.", "success");
-  }
-});
+          <div class="card">
+            <h3>Active Services for ${org.name} (${org.callsign})</h3>
+            <p>Quick access to your station's enabled PMI Digital Commons modules.</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Service</th><th>Sub-Module</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Grants and Funding</strong></td>
+                    <td>DIFF ($25,000 IP &amp; Infrastructure Pool)</td>
+                    <td><span class="badge-pill green">Window Open</span></td>
+                    <td><button class="link-btn" onclick="navigateTo('diff-overview')">Open DIFF →</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Podcasts</strong></td>
+                    <td>PRX Dovetail</td>
+                    <td><span class="badge-pill green">Federated Ready</span></td>
+                    <td><button class="link-btn" onclick="navigateTo('prx-dovetail')">Manage →</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Distribution</strong></td>
+                    <td>PRX Exchange</td>
+                    <td><span class="badge-pill green">Federated Ready</span></td>
+                    <td><button class="link-btn" onclick="navigateTo('prx-exchange')">Manage →</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Live Streaming</strong></td>
+                    <td>CDN &amp; Icecast / HLS Relay</td>
+                    <td><span class="badge-pill">Roadmap Stub</span></td>
+                    <td><button class="link-btn" onclick="navigateTo('live-streaming')">Preview →</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
 
-document.getElementById("login-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const email = document.getElementById("email").value.trim().toLowerCase();
-  const pw = document.getElementById("login-password").value;
+      if (route === "services") {
+        main.innerHTML = `
+          <div class="breadcrumb">${org.callsign} / Services</div>
+          <h1 class="page-title">PMI Services Catalog</h1>
+          <p class="page-desc">
+            Shared technical infrastructure, funding programs, and content distribution pipelines available to ${org.name}.
+          </p>
+          <div class="kpi-grid">
+            <div class="card">
+              <h3>Grants and Funding — DIFF</h3>
+              <p>Up to $25,000 per station for IP connectivity, C-band transition, cybersecurity, and NextGen EAS upgrades.</p>
+              <button class="btn-dark" onclick="navigateTo('diff-overview')">Open DIFF Portal →</button>
+            </div>
+            <div class="card">
+              <h3>Podcasts — PRX Dovetail</h3>
+              <p>Dynamic podcast publishing, metric analytics, and sponsorship insertion linked to your PMI Commons identity.</p>
+              <button class="btn-outline" onclick="navigateTo('prx-dovetail')">Open PRX Dovetail →</button>
+            </div>
+            <div class="card">
+              <h3>Distribution — PRX Exchange</h3>
+              <p>Syndicated program licensing, piece-level audio delivery, and carriage reporting for public radio stations.</p>
+              <button class="btn-outline" onclick="navigateTo('prx-exchange')">Open PRX Exchange →</button>
+            </div>
+            <div class="card">
+              <h3>Live Streaming (Stub)</h3>
+              <p>Managed low-latency AAC/HLS audio streaming and geo-fenced digital simulcast infrastructure.</p>
+              <button class="btn-outline" onclick="navigateTo('live-streaming')">View Roadmap Stub →</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
 
-  if (!hasValidScratchPassword(pw)) {
-    setNotice("Invalid scratch password.", "error");
-    return;
-  }
+      if (route === "grants-funding" || route === "diff-overview") {
+        main.innerHTML = `
+          <div class="breadcrumb">${org.callsign} / Services / Grants and Funding / DIFF</div>
+          <h1 class="page-title">Digital Infrastructure Future Fund (DIFF)</h1>
+          <p class="page-desc">
+            Administered by Public Media Infrastructure to award up to $25,000 per station to small, rural, and Tribal broadcasters
+            for IP connectivity, networking, cybersecurity, and NextGen EAS upgrades.
+          </p>
+          <div class="action-row">
+            <button class="btn-dark" onclick="navigateTo('diff-applications')">Submit / View Applications (${diffApplications.length})</button>
+            <button class="btn-outline" onclick="navigateTo('diff-rubric')">4-Criteria Scoring Rubric</button>
+            <button class="btn-outline" onclick="navigateTo('diff-review')">6-Phase Review Workflow</button>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Program Pool</div>
+              <div class="kpi-value">$900,000</div>
+              <div class="kpi-sub">FY2026–2027 Allocation</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Maximum Station Award</div>
+              <div class="kpi-value">$25,000</div>
+              <div class="kpi-sub">Zero local match required</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Applicant Organization</div>
+              <div class="kpi-value">${org.callsign}</div>
+              <div class="kpi-sub">${org.csgStatus}</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
 
-  const match = loadUsers().find((u) => u.email.toLowerCase() === email);
-  if (!match) {
-    setNotice(`No mock account found for ${email}. Click "Create account" below to register.`, "error");
-    return;
-  }
-  document.getElementById("login-password").value = "";
-  enterPortal({ ...match, provider: "auth0" });
-});
+      if (route === "diff-applications") {
+        const rows = diffApplications.map(app => `
+          <tr>
+            <td><strong>${app.id}</strong></td>
+            <td>${app.title}</td>
+            <td>${app.amount}</td>
+            <td><span class="badge-pill">${app.status}</span></td>
+          </tr>
+        `).join("");
 
-document.getElementById("reg-form-1").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const name = document.getElementById("reg-name").value.trim();
-  const email = document.getElementById("reg-email").value.trim().toLowerCase();
-  const pw = document.getElementById("reg-password").value;
+        main.innerHTML = `
+          <div class="breadcrumb">${org.callsign} / Services / Grants and Funding / DIFF / Grant Applications</div>
+          <h1 class="page-title">DIFF Grant Applications</h1>
+          <p class="page-desc">Draft, submit, and track DIFF proposals on behalf of <strong>${org.name}</strong>.</p>
 
-  if (!hasValidScratchPassword(pw)) {
-    setNotice("Enter the shared scratch password to continue.", "error");
-    return;
-  }
+          <div class="card">
+            <h3>Active Proposals for ${org.callsign}</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Application ID</th><th>Project Title</th><th>Requested</th><th>Workflow Stage</th></tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </div>
 
-  if (loadUsers().some((u) => u.email.toLowerCase() === email)) {
-    setNotice(`${email} is already registered in localStorage. Sign in or reset mock data.`, "error");
-    return;
-  }
-  draft.name = name;
-  draft.email = email;
-  document.getElementById("reg-password").value = "";
-  switchView("reg-2");
-});
+          <div class="card">
+            <h3>New DIFF Application (Quick Prototype Entry)</h3>
+            <form id="new-diff-form">
+              <div class="form-group">
+                <label for="diff-title">Project title</label>
+                <input id="diff-title" type="text" required placeholder="e.g., Fiber STL Failover & SASE Edge Firewall" />
+              </div>
+              <div class="form-group">
+                <label for="diff-amount">Requested amount (max $25,000)</label>
+                <input id="diff-amount" type="number" min="1000" max="25000" required value="18500" />
+              </div>
+              <button type="submit" class="btn-dark">Add Proposal to Queue</button>
+            </form>
+          </div>
+        `;
 
-document.getElementById("reg-form-2").addEventListener("submit", (e) => {
-  e.preventDefault();
-  draft.callsign = document.getElementById("reg-callsign").value.trim().toUpperCase();
-  draft.org = document.getElementById("reg-org").value.trim();
-  draft.role = document.getElementById("reg-role").value;
+        document.getElementById("new-diff-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const title = document.getElementById("diff-title").value.trim();
+          const amt = Number(document.getElementById("diff-amount").value);
+          diffApplications.unshift({
+            id: `DIFF-2026-0${15 + diffApplications.length}`,
+            title,
+            amount: `$${amt.toLocaleString()}`,
+            status: "Intake Verified (Phase 1)"
+          });
+          renderRoute("diff-applications");
+        });
+        return;
+      }
 
-  document.getElementById("rev-name").textContent = draft.name;
-  document.getElementById("rev-email").textContent = draft.email;
-  document.getElementById("rev-callsign").textContent = draft.callsign;
-  document.getElementById("rev-org").textContent = draft.org;
-  document.getElementById("rev-role").textContent = draft.role;
-  switchView("reg-3");
-});
+      if (route === "diff-rubric") {
+        const rows = DIFF_RUBRIC.map(r => `
+          <tr>
+            <td><strong>${r.criterion}</strong></td>
+            <td><span class="badge-pill green">${r.weight}</span></td>
+            <td>${r.desc}</td>
+          </tr>
+        `).join("");
 
-document.getElementById("btn-finish-reg").addEventListener("click", () => {
-  const newUser = {
-    id: Math.random().toString(36).slice(2, 10),
-    name: draft.name,
-    email: draft.email,
-    callsign: draft.callsign,
-    org: draft.org,
-    role: draft.role,
-    provider: draft.provider || "auth0"
-  };
-  const users = loadUsers();
-  users.push(newUser);
-  saveUsers(users);
+        main.innerHTML = `
+          <div class="breadcrumb">${org.callsign} / Services / Grants and Funding / DIFF / 4-Criteria Rubric</div>
+          <h1 class="page-title">DIFF 4-Criteria Evaluation Rubric</h1>
+          <p class="page-desc">Standardized scoring matrix applied by the Station Advisors Committee and PMI engineering reviewers.</p>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Evaluation Criterion</th><th>Weight</th><th>Scoring Guidance</th></tr></thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
 
-  draft = { name: "", email: "", callsign: "", org: "", role: "", provider: "email" };
-  document.getElementById("reg-form-1").reset();
-  document.getElementById("reg-form-2").reset();
-  enterPortal(newUser);
-});
+      if (route === "diff-review") {
+        const cards = DIFF_PHASES.map(p => `
+          <div class="phase-box">
+            <div class="phase-step">${p.phase}</div>
+            <h4>${p.title}</h4>
+            <p>${p.detail}</p>
+          </div>
+        `).join("");
 
-document.getElementById("sidebar-filter").addEventListener("input", (e) => {
-  const saved = localStorage.getItem(SESSION_KEY);
-  if (saved) renderSidebar(JSON.parse(saved), e.target.value);
-});
+        main.innerHTML = `
+          <div class="breadcrumb">${org.callsign} / Services / Grants and Funding / DIFF / 6-Phase Review</div>
+          <h1 class="page-title">DIFF 6-Phase Review Workflow</h1>
+          <p class="page-desc">End-to-end lifecycle from station intake through Stripe Connect disbursement and blueprint publication.</p>
+          <div class="phase-grid">${cards}</div>
+        `;
+        return;
+      }
 
-document.getElementById("btn-toggle-jwt").addEventListener("click", () => {
-  document.getElementById("jwt-drawer").classList.toggle("hidden");
-});
+      if (route === "podcasts" || route === "prx-dovetail") {
+        main.innerHTML = `
+          <div class="breadcrumb">${org.callsign} / Services / Podcasts / PRX Dovetail</div>
+          <h1 class="page-title">Podcasts — PRX Dovetail</h1>
+          <p class="page-desc">
+            Federated access to PRX Dovetail podcast hosting, dynamic audio insertion, and IAB-certified download metrics for <strong>${org.name}</strong>.
+          </p>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">SSO Federation</div>
+              <div class="kpi-value">Linked</div>
+              <div class="kpi-sub">OIDC claim mapped to ${org.callsign}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active Feeds</div>
+              <div class="kpi-value">4 Shows</div>
+              <div class="kpi-sub">Dovetail Metrics Enabled</div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Dovetail Workspace Launch</h3>
+            <p>Your PMI Commons session passes station role claims directly to Dovetail without a separate password.</p>
+            <button class="btn-dark" onclick="alert('Simulated OIDC handoff to PRX Dovetail for ${org.callsign}')">Launch PRX Dovetail Console ↗</button>
+          </div>
+        `;
+        return;
+      }
 
-document.getElementById("btn-close-jwt").addEventListener("click", () => {
-  document.getElementById("jwt-drawer").classList.add("hidden");
-});
+      if (route === "distribution" || route === "prx-exchange") {
+        main.innerHTML = `
+          <div class="breadcrumb">${org.callsign} / Services / Distribution / PRX Exchange</div>
+          <h1 class="page-title">Distribution — PRX Exchange</h1>
+          <p class="page-desc">
+            Program discovery, episode licensing, and IP delivery schedules via PRX Exchange for <strong>${org.name}</strong>.
+          </p>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Exchange Account</div>
+              <div class="kpi-value">${org.callsign}</div>
+              <div class="kpi-sub">Station Carriage Active</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Delivery Transport</div>
+              <div class="kpi-value">IP / SFTP</div>
+              <div class="kpi-sub">C-Band Migration Ready</div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>PRX Exchange Program Desk</h3>
+            <p>Browse national and independent public radio programs, manage series subscriptions, and download broadcast-ready WAV/MP2 files.</p>
+            <button class="btn-dark" onclick="alert('Simulated OIDC handoff to PRX Exchange for ${org.callsign}')">Launch PRX Exchange ↗</button>
+          </div>
+        `;
+        return;
+      }
 
-document.getElementById("btn-logout").addEventListener("click", exitPortal);
+      if (route === "live-streaming") {
+        main.innerHTML = `
+          <div class="breadcrumb">${org.callsign} / Services / Live Streaming</div>
+          <h1 class="page-title">Live Streaming <span class="badge-pill" style="vertical-align:middle;">Stub • Coming Soon</span></h1>
+          <p class="page-desc">
+            Managed public media audio streaming, redundant ingest endpoints, and listener analytics for ${org.name}.
+          </p>
+          <div class="stub-banner">
+            <h3 style="margin-top:0;">Module Stub — Scheduled for Early 2027 Rollout</h3>
+            <p style="margin-bottom:0.85rem;color:var(--text-muted);font-size:0.9rem;">
+              This placeholder reserves the navigation slot and station entitlement hook for PMI's shared Icecast/HLS streaming relay.
+              Once provisioned, stations will configure primary/backup encoder credentials and monitor stream health here.
+            </p>
+            <button class="btn-outline" onclick="navigateTo('contact')">Request Early Pilot Access</button>
+          </div>
+        `;
+        return;
+      }
 
-document.getElementById("btn-reset-mock").addEventListener("click", () => {
-  localStorage.setItem(USERS_KEY, JSON.stringify([DEFAULT_SCRATCH_USER]));
-  localStorage.removeItem(SESSION_KEY);
-  updateStoreBadge();
-  exitPortal();
-  setNotice("Mock localStorage reset to default scratch account.", "success");
-});
+      if (route === "community") {
+        main.innerHTML = `
+          <div class="breadcrumb">${org.callsign} / Community</div>
+          <h1 class="page-title">PMI Station Community &amp; Slack Workspace</h1>
+          <p class="page-desc">
+            Collaborate with fellow public media engineers, general managers, and PMI technical architects to share station blueprints and solve operational issues.
+          </p>
+          <div class="card">
+            <h3>PMI Commons Slack Workspace <span class="badge-pill">Workspace In Setup</span></h3>
+            <p>
+              Our dedicated Slack workspace for station peer channels (<code>#engineering-ip</code>, <code>#diff-grants</code>, <code>#eas-security</code>, and <code>#dovetail-exchange</code>)
+              is currently being configured with automated PMI Commons SSO provisioning.
+            </p>
+            <div class="action-row" style="margin-bottom:0;">
+              <button class="btn-dark" onclick="alert('Slack workspace invite flow placeholder — workspace URL will connect once provisioned.')">Join PMI Slack Workspace (Preview) ↗</button>
+              <button class="btn-outline" onclick="navigateTo('contact')">Request Channel Invite</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
 
-// Init
-updateStoreBadge();
-const savedSession = localStorage.getItem(SESSION_KEY);
-if (savedSession) {
-  try { enterPortal(JSON.parse(savedSession)); }
-  catch { exitPortal(); }
-} else {
-  switchView("login");
-}
-</script>
+      if (route === "billing") {
+        main.innerHTML = `
+          <div class="breadcrumb">${org.callsign} / Billing and Payments</div>
+          <h1 class="page-title">Billing and Payments</h1>
+          <p class="page-desc">
+            Two-way financial hub for <strong>${org.name}</strong>: receive DIFF grant disbursements and program payouts from PMI,
+            or manage payment methods and invoices for shared PMI services.
+          </p>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Payout Account (Incoming)</div>
+              <div class="kpi-value">${org.stripeStatus}</div>
+              <div class="kpi-sub">Stripe Connect Express</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Service Billing Balance</div>
+              <div class="kpi-value">$0.00</div>
+              <div class="kpi-sub">Core Commons Pilot Subsidized</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card">
+              <h3>1. Receive Funds (Grants &amp; Payouts)</h3>
+              <p>Connect your station's verified bank account via Stripe Connect to receive approved DIFF grant awards and network revenue distributions.</p>
+              <button class="btn-dark" onclick="alert('Simulated Stripe Connect Express onboarding for ${org.name}')">Manage Payout Account</button>
+            </div>
+            <div class="card">
+              <h3>2. Pay Invoices (Shared Services)</h3>
+              <p>Configure ACH or corporate card billing for metered CDN streaming, add-on distribution packages, and future monetized PMI services.</p>
+              <button class="btn-outline" onclick="alert('Billing portal & payment method setup placeholder for ${org.name}')">Add Payment Method</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Recent Ledger Activity — ${org.callsign}</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Description</th><th>Direction</th><th>Amount</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>2026-11-15</td>
+                    <td>DIFF Round 1 Grant Reservation (DIFF-2026-009)</td>
+                    <td>Incoming Payout</td>
+                    <td>+$14,850.00</td>
+                    <td><span class="badge-pill">Pending Disbursement</span></td>
+                  </tr>
+                  <tr>
+                    <td>2026-11-01</td>
+                    <td>PMI Commons Federated SSO &amp; Portal Access</td>
+                    <td>Service Invoice</td>
+                    <td>$0.00</td>
+                    <td><span class="badge-pill green">Covered</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (route === "contact") {
+        main.innerHTML = `
+          <div class="breadcrumb">${org.callsign} / Contact</div>
+          <h1 class="page-title">Contact Public Media Infrastructure</h1>
+          <p class="page-desc">
+            Reach the PMI engineering, grants, and station support team directly.
+          </p>
+          <div class="kpi-grid">
+            <div class="card">
+              <h3>General &amp; Station Support</h3>
+              <p>
+                <strong>Email:</strong> support@publicmedia.tech<br />
+                <strong>Portal &amp; Identity Help:</strong> commons@pmicommons.tech<br />
+                <strong>Hours:</strong> Monday – Friday, 8:00 AM – 6:00 PM MT
+              </p>
+            </div>
+            <div class="card">
+              <h3>DIFF Grants &amp; Engineering Desk</h3>
+              <p>
+                <strong>Grants Team:</strong> diff@publicmedia.tech<br />
+                <strong>Web:</strong> publicmedia.tech / pmicommons.tech<br />
+                <strong>Active Org Context:</strong> ${org.name} (${org.callsign})
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Send a Quick Message to PMI</h3>
+            <form id="contact-form">
+              <div class="form-group">
+                <label for="contact-topic">Topic</label>
+                <select id="contact-topic">
+                  <option>DIFF Grant Eligibility &amp; Technical Review</option>
+                  <option>PRX Dovetail / Exchange SSO Federation</option>
+                  <option>Live Streaming Pilot Interest</option>
+                  <option>Billing, Stripe Connect &amp; Invoices</option>
+                  <option>Slack Community Workspace Access</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="contact-body">Message</label>
+                <textarea id="contact-body" rows="4" required placeholder="How can the PMI team help ${org.name}?"></textarea>
+              </div>
+              <button type="submit" class="btn-dark">Send Message</button>
+            </form>
+            <div id="contact-confirm" style="margin-top:0.75rem;font-size:0.85rem;color:#065f46;"></div>
+          </div>
+        `;
+
+        document.getElementById("contact-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          document.getElementById("contact-confirm").textContent =
+            `Message logged for ${org.name} (${user.email}). Our team will follow up shortly.`;
+          document.getElementById("contact-body").value = "";
+        });
+      }
+    }
+
+    function enterPortal() {
+      document.getElementById("auth-view").classList.add("hidden");
+      document.getElementById("portal-view").classList.remove("hidden");
+      updateTopbar();
+      navigateTo("overview");
+    }
+
+    /* ================= INIT ================= */
+    loadUsers();
+    document.getElementById("signin-email").value = "davebwilliams@gmail.com";
+    document.getElementById("signin-password").value = SCRATCH_PASSWORD;
+    if (getSession()) {
+      enterPortal();
+    }
+  </script>
 </body>
 </html>
