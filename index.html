@@ -1034,13 +1034,13 @@ New station?
       <img class="cf-brand-mini" src="brand/side-dark.svg" alt="PMI" onerror="this.style.display='none';" />
       <span class="cf-sep">/</span>
       <span class="cf-zone-pill">
-        <span id="top-station-label">KUWR-FM • Wyoming Public Media</span>
+        <span id="top-station-label">PMI-HQ • Public Media Infrastructure</span>
         <span class="cf-tier-tag">CSG Eligible</span>
       </span>
     </div>
 
     <div class="cf-topbar-right">
-      <span style="font-size: 0.78rem; color: var(--text-muted);" id="top-user-email">alex@station.org</span>
+      <span style="font-size: 0.78rem; color: var(--text-muted);" id="top-user-email">davebwilliams@gmail.com</span>
       <button type="button" class="cf-top-btn" id="btn-toggle-jwt">OIDC Token</button>
       <button type="button" class="cf-top-btn" id="btn-logout">Sign out</button>
     </div>
@@ -1078,6 +1078,16 @@ New station?
 const SCRATCH_PASSWORD = "ChangeMe123!";
 const USERS_KEY = "pmi_commons_mock_users";
 const SESSION_KEY = "pmi_commons_active_user";
+
+const DEFAULT_SCRATCH_USER = {
+  id: "seed-dave-pmi",
+  name: "Dave Williams",
+  email: "davebwilliams@gmail.com",
+  callsign: "PMI-HQ",
+  org: "Public Media Infrastructure",
+  role: "Station Technical Lead",
+  provider: "auth0"
+};
 
 let draft = { name: "", email: "", callsign: "", org: "", role: "", provider: "email" };
 let activeNavId = "overview";
@@ -1416,8 +1426,18 @@ function getViewContent(viewId, user) {
 }
 
 function loadUsers() {
-  try { return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); }
-  catch { return []; }
+  try {
+    const raw = localStorage.getItem(USERS_KEY);
+    if (raw === null) {
+      const seeded = [DEFAULT_SCRATCH_USER];
+      localStorage.setItem(USERS_KEY, JSON.stringify(seeded));
+      return seeded;
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [DEFAULT_SCRATCH_USER];
+  }
 }
 
 function saveUsers(users) {
@@ -1791,11 +1811,11 @@ document.getElementById("btn-close-jwt").addEventListener("click", () => {
 document.getElementById("btn-logout").addEventListener("click", exitPortal);
 
 document.getElementById("btn-reset-mock").addEventListener("click", () => {
-  localStorage.removeItem(USERS_KEY);
+  localStorage.setItem(USERS_KEY, JSON.stringify([DEFAULT_SCRATCH_USER]));
   localStorage.removeItem(SESSION_KEY);
   updateStoreBadge();
   exitPortal();
-  setNotice("Mock localStorage cleared.", "success");
+  setNotice("Mock localStorage reset to default scratch account.", "success");
 });
 
 // Init
