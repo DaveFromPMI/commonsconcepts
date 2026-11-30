@@ -390,36 +390,128 @@
       font-weight: 300;
     }
 
+    .org-dropdown-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
     .org-switcher-btn {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
       background: #ffffff;
-      border: 1px solid transparent;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 0.35rem 0.65rem;
-      font-size: 0.92rem;
+      padding: 0.38rem 0.72rem;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--text-main);
       cursor: pointer;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .org-switcher-btn:hover {
       background: #f8fafc;
-      border-color: var(--border);
+      border-color: #cbd5e1;
     }
 
-    .org-cycle-hint {
-      font-size: 0.72rem;
+    .org-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 280px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.14);
+      padding: 0.35rem;
+      z-index: 40;
+    }
+
+    .org-dropdown-header {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+    }
+
+    .org-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 0.65rem;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .org-option:hover {
+      background: #f1f5f9;
+    }
+
+    .org-option.selected {
+      background: var(--pmi-blue-soft);
+      color: var(--pmi-blue);
+    }
+
+    .org-option-main {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .org-option-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .org-option-sub {
+      font-size: 0.74rem;
+      color: var(--text-subtle);
+    }
+
+    .org-option.selected .org-option-sub {
+      color: #1e40af;
+    }
+
+    .breadcrumb {
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+      margin-bottom: 0.45rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .breadcrumb-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--pmi-blue);
-      background: var(--pmi-blue-soft);
-      border: 1px solid var(--pmi-blue-border);
-      padding: 0.12rem 0.45rem;
-      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .breadcrumb-link:hover {
+      text-decoration: underline;
+    }
+
+    .breadcrumb-sep {
+      color: #94a3b8;
+    }
+
+    .breadcrumb-current {
+      color: var(--text-subtle);
+      font-weight: 500;
     }
 
     .badge-pill {
@@ -628,11 +720,7 @@
       max-width: 1040px;
     }
 
-    .breadcrumb {
-      font-size: 0.8rem;
-      color: var(--text-subtle);
-      margin-bottom: 0.4rem;
-    }
+
 
     .page-title {
       font-size: 1.75rem;
@@ -907,10 +995,7 @@
           <h2>Sign in to PMI Commons</h2>
           <p class="subtitle">Authenticate with your station credentials or federated SSO.</p>
 
-          <div id="seed-chip" class="seed-chip">
-            <span>Test account ready: <strong>davebwilliams@gmail.com</strong></span>
-            <button type="button" id="btn-autofill">Fill</button>
-          </div>
+
 
           <form id="signin-form">
             <div class="form-group">
@@ -965,9 +1050,8 @@
 
         <div id="auth-msg" class="auth-msg"></div>
 
-        <div class="auth-footer-tools">
-          <span>Scratch password: <code>ChangeMe123!</code></span>
-          <button type="button" id="btn-reset-mock" class="link-btn">Reset mock store</button>
+        <div class="auth-footer-tools" style="justify-content: flex-end;">
+          <button type="button" id="btn-reset-mock" class="link-btn">Reset demo session</button>
         </div>
       </div>
     </div>
@@ -984,10 +1068,13 @@
 
         <span class="top-slash">/</span>
 
-        <button type="button" id="btn-org-switcher" class="org-switcher-btn" title="Click to switch registered organizations">
-          <span id="top-org-label">Public Media Infrastructure</span>
-          <span id="org-cycle-badge" class="org-cycle-hint">1 / 3 • Switch</span>
-        </button>
+        <div class="org-dropdown-wrap" id="org-dropdown-wrap">
+          <button type="button" id="btn-org-switcher" class="org-switcher-btn" aria-haspopup="listbox" aria-expanded="false">
+            <span id="top-org-label">Public Media Infrastructure</span>
+            <span style="font-size:0.75rem;color:var(--text-subtle);">▾</span>
+          </button>
+          <div id="org-dropdown-menu" class="org-dropdown-menu hidden" role="listbox"></div>
+        </div>
 
         <span id="top-csg-badge" class="badge-pill">CSG Eligible</span>
       </div>
@@ -1254,18 +1341,12 @@
       authMsg.textContent = "";
     });
 
-    document.getElementById("btn-autofill").addEventListener("click", () => {
-      document.getElementById("signin-email").value = "davebwilliams@gmail.com";
-      document.getElementById("signin-password").value = SCRATCH_PASSWORD;
-      authMsg.textContent = "";
-    });
-
     document.getElementById("signin-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const email = document.getElementById("signin-email").value.trim().toLowerCase();
       const password = document.getElementById("signin-password").value;
       if (password !== SCRATCH_PASSWORD) {
-        authMsg.textContent = "Invalid password. Use scratch password: ChangeMe123!";
+        authMsg.textContent = "Invalid credentials. Please check your email and password.";
         return;
       }
       const users = loadUsers();
@@ -1338,40 +1419,73 @@
     document.getElementById("btn-reset-mock").addEventListener("click", () => {
       localStorage.setItem(USERS_KEY, JSON.stringify([DEFAULT_SCRATCH_USER]));
       localStorage.removeItem(SESSION_KEY);
-      document.getElementById("signin-email").value = "davebwilliams@gmail.com";
-      document.getElementById("signin-password").value = SCRATCH_PASSWORD;
+      document.getElementById("signin-email").value = "";
+      document.getElementById("signin-password").value = "";
       authMsg.style.color = "#065f46";
       authMsg.textContent = "Mock store reset. Default user davebwilliams@gmail.com restored.";
     });
 
     /* ================= PORTAL NAVIGATION & ORG CYCLING ================= */
+    function renderOrgDropdown(user) {
+      const menu = document.getElementById("org-dropdown-menu");
+      if (!menu || !user) return;
+      const itemsHtml = user.organizations.map((o, idx) => {
+        const isSelected = idx === (user.activeOrgIndex || 0);
+        return `
+          <button type="button" class="org-option ${isSelected ? "selected" : ""}" data-org-index="${idx}" role="option" aria-selected="${isSelected}">
+            <div class="org-option-main">
+              <span class="org-option-name">${o.name}</span>
+              <span class="org-option-sub">${o.callsign} • ${o.role}</span>
+            </div>
+            ${isSelected ? '<span style="font-weight:700;font-size:0.85rem;">✓</span>' : ""}
+          </button>
+        `;
+      }).join("");
+      menu.innerHTML = `<div class="org-dropdown-header">Switch Organization</div>${itemsHtml}`;
+      menu.querySelectorAll("[data-org-index]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const newIdx = Number(btn.getAttribute("data-org-index"));
+          const currentUser = getSession();
+          currentUser.activeOrgIndex = newIdx;
+          setSession(currentUser);
+          menu.classList.add("hidden");
+          document.getElementById("btn-org-switcher").setAttribute("aria-expanded", "false");
+          updateTopbar();
+          renderRoute(activeRoute);
+        });
+      });
+    }
+
     function updateTopbar() {
       const user = getSession();
       if (!user) return;
       const org = getActiveOrg(user);
       document.getElementById("top-org-label").textContent = org.name;
-      const badge = document.getElementById("org-cycle-badge");
-      if (user.organizations.length > 1) {
-        badge.textContent = `${user.activeOrgIndex + 1} / ${user.organizations.length} • Switch org`;
-        badge.classList.remove("hidden");
-      } else {
-        badge.classList.add("hidden");
-      }
       document.getElementById("top-csg-badge").textContent = org.csgStatus;
       document.getElementById("top-user-meta").innerHTML = `${user.email}<br /><strong>${org.role}</strong> (${org.callsign})`;
+      renderOrgDropdown(user);
     }
 
     document.getElementById("btn-logo-home").addEventListener("click", () => {
       navigateTo("overview");
     });
 
-    document.getElementById("btn-org-switcher").addEventListener("click", () => {
-      const user = getSession();
-      if (!user || !user.organizations || user.organizations.length <= 1) return;
-      user.activeOrgIndex = (user.activeOrgIndex + 1) % user.organizations.length;
-      setSession(user);
-      updateTopbar();
-      renderRoute(activeRoute);
+    document.getElementById("btn-org-switcher").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const menu = document.getElementById("org-dropdown-menu");
+      const btn = document.getElementById("btn-org-switcher");
+      const isHidden = menu.classList.toggle("hidden");
+      btn.setAttribute("aria-expanded", String(!isHidden));
+    });
+
+    document.addEventListener("click", (e) => {
+      const wrap = document.getElementById("org-dropdown-wrap");
+      const menu = document.getElementById("org-dropdown-menu");
+      if (wrap && menu && !wrap.contains(e.target)) {
+        menu.classList.add("hidden");
+        document.getElementById("btn-org-switcher").setAttribute("aria-expanded", "false");
+      }
     });
 
     document.getElementById("btn-signout").addEventListener("click", () => {
@@ -1443,6 +1557,20 @@
       renderRoute(route);
     }
 
+    function renderBreadcrumb(trail) {
+      return `
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          ${trail.map((item, idx) => {
+            const isLast = idx === trail.length - 1;
+            if (isLast || !item.route) {
+              return `<span class="breadcrumb-current">${item.label}</span>`;
+            }
+            return `<button type="button" class="breadcrumb-link" onclick="navigateTo('${item.route}')">${item.label}</button><span class="breadcrumb-sep">/</span>`;
+          }).join("")}
+        </nav>
+      `;
+    }
+
     function renderRoute(route) {
       const user = getSession();
       const org = getActiveOrg(user);
@@ -1450,7 +1578,7 @@
 
       if (route === "overview") {
         main.innerHTML = `
-          <div class="breadcrumb">${org.callsign} / Overview</div>
+          ${renderBreadcrumb([{ label: org.callsign, route: "overview" }, { label: "Overview" }])}
           <h1 class="page-title">${org.name}</h1>
           <p class="page-desc">
             Manage your station's federated identity, shared distribution &amp; podcasting services,
@@ -1490,7 +1618,7 @@
             <div class="kpi-card">
               <div class="kpi-label">Registered Organizations</div>
               <div class="kpi-value">${user.organizations.length} Orgs</div>
-              <div class="kpi-sub">Click org name in header to cycle</div>
+              <div class="kpi-sub">Use header dropdown to switch</div>
             </div>
           </div>
 
@@ -1537,7 +1665,7 @@
 
       if (route === "services") {
         main.innerHTML = `
-          <div class="breadcrumb">${org.callsign} / Services</div>
+          ${renderBreadcrumb([{ label: org.callsign, route: "overview" }, { label: "Services" }])}
           <h1 class="page-title">PMI Services Catalog</h1>
           <p class="page-desc">
             Shared technical infrastructure, funding programs, and content distribution pipelines available to ${org.name}.
@@ -1570,7 +1698,7 @@
 
       if (route === "grants-funding" || route === "diff-overview") {
         main.innerHTML = `
-          <div class="breadcrumb">${org.callsign} / Services / Grants and Funding / DIFF</div>
+          ${renderBreadcrumb([{ label: org.callsign, route: "overview" }, { label: "Services", route: "services" }, { label: "Grants and Funding", route: "grants-funding" }, { label: "DIFF" }])}
           <h1 class="page-title">Digital Infrastructure Future Fund (DIFF)</h1>
           <p class="page-desc">
             Administered by Public Media Infrastructure to award up to $25,000 per station to small, rural, and Tribal broadcasters
@@ -1613,7 +1741,7 @@
         `).join("");
 
         main.innerHTML = `
-          <div class="breadcrumb">${org.callsign} / Services / Grants and Funding / DIFF / Grant Applications</div>
+          ${renderBreadcrumb([{ label: org.callsign, route: "overview" }, { label: "Services", route: "services" }, { label: "Grants and Funding", route: "grants-funding" }, { label: "DIFF", route: "diff-overview" }, { label: "Grant Applications" }])}
           <h1 class="page-title">DIFF Grant Applications</h1>
           <p class="page-desc">Draft, submit, and track DIFF proposals on behalf of <strong>${org.name}</strong>.</p>
 
@@ -1670,7 +1798,7 @@
         `).join("");
 
         main.innerHTML = `
-          <div class="breadcrumb">${org.callsign} / Services / Grants and Funding / DIFF / 4-Criteria Rubric</div>
+          ${renderBreadcrumb([{ label: org.callsign, route: "overview" }, { label: "Services", route: "services" }, { label: "Grants and Funding", route: "grants-funding" }, { label: "DIFF", route: "diff-overview" }, { label: "4-Criteria Rubric" }])}
           <h1 class="page-title">DIFF 4-Criteria Evaluation Rubric</h1>
           <p class="page-desc">Standardized scoring matrix applied by the Station Advisors Committee and PMI engineering reviewers.</p>
           <div class="card">
@@ -1695,7 +1823,7 @@
         `).join("");
 
         main.innerHTML = `
-          <div class="breadcrumb">${org.callsign} / Services / Grants and Funding / DIFF / 6-Phase Review</div>
+          ${renderBreadcrumb([{ label: org.callsign, route: "overview" }, { label: "Services", route: "services" }, { label: "Grants and Funding", route: "grants-funding" }, { label: "DIFF", route: "diff-overview" }, { label: "6-Phase Review" }])}
           <h1 class="page-title">DIFF 6-Phase Review Workflow</h1>
           <p class="page-desc">End-to-end lifecycle from station intake through Stripe Connect disbursement and blueprint publication.</p>
           <div class="phase-grid">${cards}</div>
@@ -1705,7 +1833,7 @@
 
       if (route === "podcasts" || route === "prx-dovetail") {
         main.innerHTML = `
-          <div class="breadcrumb">${org.callsign} / Services / Podcasts / PRX Dovetail</div>
+          ${renderBreadcrumb([{ label: org.callsign, route: "overview" }, { label: "Services", route: "services" }, { label: "Podcasts", route: "podcasts" }, { label: "PRX Dovetail" }])}
           <h1 class="page-title">Podcasts — PRX Dovetail</h1>
           <p class="page-desc">
             Federated access to PRX Dovetail podcast hosting, dynamic audio insertion, and IAB-certified download metrics for <strong>${org.name}</strong>.
@@ -1733,7 +1861,7 @@
 
       if (route === "distribution" || route === "prx-exchange") {
         main.innerHTML = `
-          <div class="breadcrumb">${org.callsign} / Services / Distribution / PRX Exchange</div>
+          ${renderBreadcrumb([{ label: org.callsign, route: "overview" }, { label: "Services", route: "services" }, { label: "Distribution", route: "distribution" }, { label: "PRX Exchange" }])}
           <h1 class="page-title">Distribution — PRX Exchange</h1>
           <p class="page-desc">
             Program discovery, episode licensing, and IP delivery schedules via PRX Exchange for <strong>${org.name}</strong>.
@@ -1761,7 +1889,7 @@
 
       if (route === "live-streaming") {
         main.innerHTML = `
-          <div class="breadcrumb">${org.callsign} / Services / Live Streaming</div>
+          ${renderBreadcrumb([{ label: org.callsign, route: "overview" }, { label: "Services", route: "services" }, { label: "Live Streaming" }])}
           <h1 class="page-title">Live Streaming <span class="badge-pill" style="vertical-align:middle;">Stub • Coming Soon</span></h1>
           <p class="page-desc">
             Managed public media audio streaming, redundant ingest endpoints, and listener analytics for ${org.name}.
@@ -1780,7 +1908,7 @@
 
       if (route === "community") {
         main.innerHTML = `
-          <div class="breadcrumb">${org.callsign} / Community</div>
+          ${renderBreadcrumb([{ label: org.callsign, route: "overview" }, { label: "Community" }])}
           <h1 class="page-title">PMI Station Community &amp; Slack Workspace</h1>
           <p class="page-desc">
             Collaborate with fellow public media engineers, general managers, and PMI technical architects to share station blueprints and solve operational issues.
@@ -1802,7 +1930,7 @@
 
       if (route === "billing") {
         main.innerHTML = `
-          <div class="breadcrumb">${org.callsign} / Billing and Payments</div>
+          ${renderBreadcrumb([{ label: org.callsign, route: "overview" }, { label: "Billing and Payments" }])}
           <h1 class="page-title">Billing and Payments</h1>
           <p class="page-desc">
             Two-way financial hub for <strong>${org.name}</strong>: receive DIFF grant disbursements and program payouts from PMI,
@@ -1865,7 +1993,7 @@
 
       if (route === "contact") {
         main.innerHTML = `
-          <div class="breadcrumb">${org.callsign} / Contact</div>
+          ${renderBreadcrumb([{ label: org.callsign, route: "overview" }, { label: "Contact" }])}
           <h1 class="page-title">Contact Public Media Infrastructure</h1>
           <p class="page-desc">
             Reach the PMI engineering, grants, and station support team directly.
@@ -1930,8 +2058,8 @@
 
     /* ================= INIT ================= */
     loadUsers();
-    document.getElementById("signin-email").value = "davebwilliams@gmail.com";
-    document.getElementById("signin-password").value = SCRATCH_PASSWORD;
+    document.getElementById("signin-email").value = "";
+    document.getElementById("signin-password").value = "";
     if (getSession()) {
       enterPortal();
     }
