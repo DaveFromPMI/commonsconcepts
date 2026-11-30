@@ -945,6 +945,77 @@
       line-height: 1.45;
     }
 
+    .badge-pill.owner {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+      color: #3730a3;
+    }
+
+    .badge-pill.admin {
+      background: var(--pmi-blue-soft);
+      border-color: var(--pmi-blue-border);
+      color: var(--pmi-blue);
+    }
+
+    .badge-pill.viewer {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: var(--text-muted);
+    }
+
+    .role-radio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-top: 0.35rem;
+    }
+
+    .role-radio-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 0.75rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      background: #ffffff;
+    }
+
+    .role-radio-card:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .role-radio-card.selected {
+      background: var(--pmi-blue-soft);
+      border-color: var(--pmi-blue);
+    }
+
+    .role-radio-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .role-radio-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .inline-select {
+      padding: 0.3rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
     @media (max-width: 860px) {
       .auth-shell { grid-template-columns: 1fr; }
       .auth-brand { display: none; }
@@ -1153,6 +1224,23 @@
             <span class="nav-item-left">💳 Billing and Payments</span>
           </button>
 
+          <!-- Admin (visible only when active org role is admin) -->
+          <div id="nav-admin-section" class="hidden">
+            <div class="nav-section-divider">Administration</div>
+            <button type="button" class="nav-item" id="toggle-admin" data-route="admin-specs">
+              <span class="nav-item-left">⚙ Admin</span>
+              <span class="nav-chevron" id="chev-admin">▾</span>
+            </button>
+            <div id="group-admin" class="nav-group-children">
+              <button type="button" class="nav-subitem" data-route="admin-specs">
+                <span>Organization Specs</span>
+              </button>
+              <button type="button" class="nav-subitem" data-route="admin-members">
+                <span>Members &amp; Roles</span>
+              </button>
+            </div>
+          </div>
+
           <!-- Contact at bottom of menu -->
           <div class="sidebar-bottom">
             <button type="button" class="nav-item" data-route="contact">
@@ -1180,6 +1268,59 @@
     </div>
   </div>
 
+  <!-- ================= INVITE MEMBER MODAL ================= -->
+  <div id="invite-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 580px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+        <h3 style="margin:0;">Invite Team Member</h3>
+        <button type="button" id="btn-close-invite" class="btn-top">Close</button>
+      </div>
+      <p style="font-size:0.84rem;color:var(--text-muted);margin:0 0 1rem;">
+        Assign a three-tier access role for <strong id="invite-org-name"></strong>.
+      </p>
+      <form id="invite-member-form">
+        <div class="form-group">
+          <label for="invite-email">Work email</label>
+          <input id="invite-email" type="email" required placeholder="colleague@station.org" />
+        </div>
+        <div class="form-group">
+          <label for="invite-name">Full name</label>
+          <input id="invite-name" type="text" required placeholder="Alex Morgan" />
+        </div>
+        <div class="form-group">
+          <label>Select Role</label>
+          <div class="role-radio-grid" id="invite-role-grid">
+            <label class="role-radio-card" data-role-card="admin">
+              <div class="role-radio-title">
+                <input type="radio" name="invite-role" value="admin" />
+                <span>Admin</span>
+              </div>
+              <div class="role-radio-desc">Manage org specs, settings, contact info, and member roles.</div>
+            </label>
+            <label class="role-radio-card selected" data-role-card="user">
+              <div class="role-radio-title">
+                <input type="radio" name="invite-role" value="user" checked />
+                <span>User</span>
+              </div>
+              <div class="role-radio-desc">Create and manage grant applications, podcasts, and services.</div>
+            </label>
+            <label class="role-radio-card" data-role-card="viewer">
+              <div class="role-radio-title">
+                <input type="radio" name="invite-role" value="viewer" />
+                <span>Viewer</span>
+              </div>
+              <div class="role-radio-desc">Read-only access to dashboards, invoices, and submissions.</div>
+            </label>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:0.6rem;margin-top:1.1rem;">
+          <button type="button" id="btn-cancel-invite" class="btn-outline">Cancel</button>
+          <button type="submit" class="btn-dark">Send Invitation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const USERS_KEY = "pmi_commons_mock_users";
     const SESSION_KEY = "pmi_commons_mock_session";
@@ -1198,27 +1339,64 @@
           callsign: "PMI-HQ",
           name: "Public Media Infrastructure",
           role: "Station Technical Lead",
+          roleTier: "admin",
+          isOwner: true,
           csgStatus: "CSG Eligible",
           tier: "Tier 1 • Network Steward",
-          stripeStatus: "Connected • Payouts Active"
+          stripeStatus: "Connected • Payouts Active",
+          ein: "93-4821094",
+          address: "1200 18th St NW, Suite 700, Washington, DC 20036",
+          contactEmail: "commons@publicmedia.tech",
+          contactPhone: "(202) 555-0148",
+          allowSelfDomainJoin: true,
+          members: [
+            { name: "Dave Williams", email: "davebwilliams@gmail.com", roleTier: "admin", isOwner: true, status: "Active" },
+            { name: "Jeannie Ericson", email: "jeannie@publicmedia.tech", roleTier: "admin", isOwner: false, status: "Active" },
+            { name: "Taylor Brooks", email: "taylor@publicmedia.tech", roleTier: "user", isOwner: false, status: "Active" },
+            { name: "Samir Patel", email: "samir@publicmedia.tech", roleTier: "viewer", isOwner: false, status: "Active" }
+          ]
         },
         {
           id: "wypr-casper",
           callsign: "KUWR-FM",
           name: "Wyoming Public Media",
           role: "Consulting Systems Architect",
+          roleTier: "user",
+          isOwner: false,
           csgStatus: "CSG Verified",
           tier: "Tier 1 • Small / Rural",
-          stripeStatus: "Onboarding Pending"
+          stripeStatus: "Onboarding Pending",
+          ein: "83-6000331",
+          address: "1000 E University Ave, Dept 3984, Laramie, WY 82071",
+          contactEmail: "engineering@wyomingpublicmedia.org",
+          contactPhone: "(307) 766-4240",
+          allowSelfDomainJoin: false,
+          members: [
+            { name: "Christina Kuzmych", email: "gm@wyomingpublicmedia.org", roleTier: "admin", isOwner: true, status: "Active" },
+            { name: "Dave Williams", email: "davebwilliams@gmail.com", roleTier: "user", isOwner: false, status: "Active" },
+            { name: "Jordan Lee", email: "finance@wyomingpublicmedia.org", roleTier: "viewer", isOwner: false, status: "Active" }
+          ]
         },
         {
           id: "rmc-coop",
           callsign: "RMC-NET",
           name: "Rocky Mountain Public Radio Collective",
           role: "Technical Advisor",
+          roleTier: "viewer",
+          isOwner: false,
           csgStatus: "CSG Eligible",
           tier: "Regional Collective",
-          stripeStatus: "Connected • Payouts Active"
+          stripeStatus: "Connected • Payouts Active",
+          ein: "84-1920455",
+          address: "2101 Arapahoe St, Denver, CO 80205",
+          contactEmail: "ops@rmcollective.org",
+          contactPhone: "(303) 555-0192",
+          allowSelfDomainJoin: false,
+          members: [
+            { name: "Elena Navarro", email: "elena@rmcollective.org", roleTier: "admin", isOwner: true, status: "Active" },
+            { name: "Marcus Vance", email: "marcus@rmcollective.org", roleTier: "user", isOwner: false, status: "Active" },
+            { name: "Dave Williams", email: "davebwilliams@gmail.com", roleTier: "viewer", isOwner: false, status: "Active" }
+          ]
         }
       ],
       activeOrgIndex: 0
@@ -1246,6 +1424,12 @@
       { id: "DIFF-2026-009", title: "Xperi / PRX IP Receiver Transition Rack", amount: "$14,850", status: "Approved • Ready for Payout" }
     ];
 
+    function formatRoleTier(tier) {
+      if (tier === "admin") return "Admin";
+      if (tier === "viewer") return "Viewer";
+      return "User";
+    }
+
     function normalizeUser(u) {
       if (!u.organizations || !Array.isArray(u.organizations) || u.organizations.length === 0) {
         u.organizations = [
@@ -1254,21 +1438,56 @@
             callsign: u.callsign || "STN-1",
             name: u.org || "Member Public Station",
             role: u.role || "Station Technical Lead",
+            roleTier: "admin",
+            isOwner: true,
             csgStatus: "CSG Eligible",
             tier: "Tier 1",
-            stripeStatus: "Onboarding Pending"
+            stripeStatus: "Onboarding Pending",
+            ein: "00-0000000",
+            address: "Station Broadcast Center",
+            contactEmail: u.email,
+            contactPhone: "(555) 010-0100",
+            allowSelfDomainJoin: false,
+            members: [
+              { name: u.name || "Station Creator", email: u.email, roleTier: "admin", isOwner: true, status: "Active" }
+            ]
           },
           {
             id: "pmi-commons-guest",
             callsign: "PMI-NET",
             name: "Public Media Infrastructure Sandbox",
             role: "Partner Engineer",
+            roleTier: "user",
+            isOwner: false,
             csgStatus: "CSG Eligible",
             tier: "Sandbox",
-            stripeStatus: "Connected"
+            stripeStatus: "Connected",
+            ein: "93-4821094",
+            address: "1200 18th St NW, Washington, DC",
+            contactEmail: "commons@publicmedia.tech",
+            contactPhone: "(202) 555-0148",
+            allowSelfDomainJoin: true,
+            members: [
+              { name: "PMI Network Admin", email: "admin@publicmedia.tech", roleTier: "admin", isOwner: true, status: "Active" },
+              { name: u.name || "Member", email: u.email, roleTier: "user", isOwner: false, status: "Active" }
+            ]
           }
         ];
       }
+      u.organizations.forEach((o, i) => {
+        if (!o.roleTier) o.roleTier = i === 0 ? "admin" : "user";
+        if (typeof o.isOwner !== "boolean") o.isOwner = (i === 0 && o.roleTier === "admin");
+        if (!o.ein) o.ein = "83-0000000";
+        if (!o.address) o.address = "Broadcast Operations Center";
+        if (!o.contactEmail) o.contactEmail = u.email;
+        if (!o.contactPhone) o.contactPhone = "(307) 555-0100";
+        if (typeof o.allowSelfDomainJoin !== "boolean") o.allowSelfDomainJoin = false;
+        if (!Array.isArray(o.members) || o.members.length === 0) {
+          o.members = [
+            { name: u.name || "Org Member", email: u.email, roleTier: o.roleTier, isOwner: o.isOwner, status: "Active" }
+          ];
+        }
+      });
       if (typeof u.activeOrgIndex !== "number" || u.activeOrgIndex >= u.organizations.length) {
         u.activeOrgIndex = 0;
       }
@@ -1391,18 +1610,39 @@
             callsign,
             name: org,
             role,
+            roleTier: "admin",
+            isOwner: true,
             csgStatus: "CSG Eligible",
             tier: "Tier 1",
-            stripeStatus: "Onboarding Pending"
+            stripeStatus: "Onboarding Pending",
+            ein: "Pending Verification",
+            address: "Station Operations Center",
+            contactEmail: email,
+            contactPhone: "(555) 010-0199",
+            allowSelfDomainJoin: false,
+            members: [
+              { name, email, roleTier: "admin", isOwner: true, status: "Active" }
+            ]
           },
           {
             id: "pmi-hq",
             callsign: "PMI-HQ",
             name: "Public Media Infrastructure",
             role: "Network Member",
+            roleTier: "viewer",
+            isOwner: false,
             csgStatus: "CSG Eligible",
             tier: "Commons Member",
-            stripeStatus: "Connected"
+            stripeStatus: "Connected",
+            ein: "93-4821094",
+            address: "1200 18th St NW, Washington, DC",
+            contactEmail: "commons@publicmedia.tech",
+            contactPhone: "(202) 555-0148",
+            allowSelfDomainJoin: true,
+            members: [
+              { name: "Dave Williams", email: "davebwilliams@gmail.com", roleTier: "admin", isOwner: true, status: "Active" },
+              { name, email, roleTier: "viewer", isOwner: false, status: "Active" }
+            ]
           }
         ],
         activeOrgIndex: 0
@@ -1435,7 +1675,7 @@
           <button type="button" class="org-option ${isSelected ? "selected" : ""}" data-org-index="${idx}" role="option" aria-selected="${isSelected}">
             <div class="org-option-main">
               <span class="org-option-name">${o.name}</span>
-              <span class="org-option-sub">${o.callsign} • ${o.role}</span>
+              <span class="org-option-sub">${o.callsign} • ${formatRoleTier(o.roleTier)}${o.isOwner ? " (Owner)" : ""}</span>
             </div>
             ${isSelected ? '<span style="font-weight:700;font-size:0.85rem;">✓</span>' : ""}
           </button>
@@ -1463,7 +1703,19 @@
       const org = getActiveOrg(user);
       document.getElementById("top-org-label").textContent = org.name;
       document.getElementById("top-csg-badge").textContent = org.csgStatus;
-      document.getElementById("top-user-meta").innerHTML = `${user.email}<br /><strong>${org.role}</strong> (${org.callsign})`;
+      const roleLabel = `${formatRoleTier(org.roleTier)}${org.isOwner ? " • Owner" : ""}`;
+      document.getElementById("top-user-meta").innerHTML = `${user.email}<br /><strong>${roleLabel}</strong> (${org.callsign})`;
+      const adminNav = document.getElementById("nav-admin-section");
+      if (adminNav) {
+        if (org.roleTier === "admin") {
+          adminNav.classList.remove("hidden");
+        } else {
+          adminNav.classList.add("hidden");
+          if (activeRoute.startsWith("admin-")) {
+            activeRoute = "overview";
+          }
+        }
+      }
       renderOrgDropdown(user);
     }
 
@@ -1506,9 +1758,17 @@
         active_org_id: org.id,
         active_org_name: org.name,
         callsign: org.callsign,
-        role: org.role,
+        title: org.role,
+        rbac_role: org.roleTier,
+        is_owner: Boolean(org.isOwner),
         csg_status: org.csgStatus,
-        registered_orgs: user.organizations.map(o => ({ id: o.id, name: o.name, callsign: o.callsign }))
+        registered_orgs: user.organizations.map(o => ({
+          id: o.id,
+          name: o.name,
+          callsign: o.callsign,
+          rbac_role: o.roleTier,
+          is_owner: Boolean(o.isOwner)
+        }))
       };
       document.getElementById("token-json").textContent = JSON.stringify(claims, null, 2);
       document.getElementById("token-modal").classList.remove("hidden");
@@ -1533,6 +1793,85 @@
     wireCollapsible("toggle-grants", "group-grants", "chev-grants");
     wireCollapsible("toggle-podcasts", "group-podcasts", "chev-podcasts");
     wireCollapsible("toggle-distribution", "group-distribution", "chev-distribution");
+    wireCollapsible("toggle-admin", "group-admin", "chev-admin");
+
+    function openInviteModal() {
+      const user = getSession();
+      const org = getActiveOrg(user);
+      document.getElementById("invite-org-name").textContent = `${org.name} (${org.callsign})`;
+      document.getElementById("invite-email").value = "";
+      document.getElementById("invite-name").value = "";
+      document.querySelectorAll("#invite-role-grid .role-radio-card").forEach(card => {
+        const isUser = card.getAttribute("data-role-card") === "user";
+        card.classList.toggle("selected", isUser);
+        card.querySelector("input").checked = isUser;
+      });
+      document.getElementById("invite-modal").classList.remove("hidden");
+    }
+
+    function closeInviteModal() {
+      document.getElementById("invite-modal").classList.add("hidden");
+    }
+
+    document.getElementById("btn-close-invite").addEventListener("click", closeInviteModal);
+    document.getElementById("btn-cancel-invite").addEventListener("click", closeInviteModal);
+
+    document.querySelectorAll("#invite-role-grid .role-radio-card").forEach(card => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll("#invite-role-grid .role-radio-card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        card.querySelector("input").checked = true;
+      });
+    });
+
+    document.getElementById("invite-member-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = getSession();
+      const org = getActiveOrg(user);
+      const email = document.getElementById("invite-email").value.trim().toLowerCase();
+      const name = document.getElementById("invite-name").value.trim();
+      const selectedRole = document.querySelector('input[name="invite-role"]:checked').value;
+      const existing = org.members.find(m => m.email.toLowerCase() === email);
+      if (existing) {
+        existing.name = name;
+        existing.roleTier = selectedRole;
+      } else {
+        org.members.push({
+          name,
+          email,
+          roleTier: selectedRole,
+          isOwner: false,
+          status: "Invited"
+        });
+      }
+      setSession(user);
+      closeInviteModal();
+      renderRoute("admin-members");
+    });
+
+    function updateMemberRole(memberEmail, newRole) {
+      const user = getSession();
+      const org = getActiveOrg(user);
+      const target = org.members.find(m => m.email === memberEmail);
+      if (!target || target.isOwner) return;
+      target.roleTier = newRole;
+      if (target.email.toLowerCase() === user.email.toLowerCase()) {
+        org.roleTier = newRole;
+      }
+      setSession(user);
+      updateTopbar();
+      renderRoute(activeRoute);
+    }
+
+    function removeOrgMember(memberEmail) {
+      const user = getSession();
+      const org = getActiveOrg(user);
+      const target = org.members.find(m => m.email === memberEmail);
+      if (!target || target.isOwner) return;
+      org.members = org.members.filter(m => m.email !== memberEmail);
+      setSession(user);
+      renderRoute("admin-members");
+    }
 
     document.querySelectorAll("[data-route]").forEach(el => {
       el.addEventListener("click", () => {
@@ -1985,6 +2324,198 @@
                   </tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (route === "admin-specs") {
+        if (org.roleTier !== "admin") {
+          navigateTo("overview");
+          return;
+        }
+        main.innerHTML = `
+          ${renderBreadcrumb([{ label: org.callsign, route: "overview" }, { label: "Admin", route: "admin-specs" }, { label: "Organization Specs" }])}
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
+            <div>
+              <h1 class="page-title">Organization Specs &amp; Settings</h1>
+              <p class="page-desc">
+                Manage official station identifiers, contact details, and access policies for <strong>${org.name}</strong>.
+              </p>
+            </div>
+            <div class="action-row" style="margin-bottom:0;">
+              <button type="button" class="btn-outline" onclick="navigateTo('admin-members')">Manage Members &amp; Roles (${org.members.length}) →</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Your Authorization</div>
+              <div class="kpi-value">Admin${org.isOwner ? " • Owner" : ""}</div>
+              <div class="kpi-sub">${org.isOwner ? "Founding organization owner" : "Delegated org administrator"}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Station Callsign</div>
+              <div class="kpi-value">${org.callsign}</div>
+              <div class="kpi-sub">${org.tier}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">CPB CSG Status</div>
+              <div class="kpi-value">${org.csgStatus}</div>
+              <div class="kpi-sub">EIN ${org.ein}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active Roster</div>
+              <div class="kpi-value">${org.members.length} Members</div>
+              <div class="kpi-sub">3-tier RBAC enabled</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Organization Profile, Contact Info &amp; Settings</h3>
+            <p>Changes update your station record across PMI Digital Commons services.</p>
+            <form id="org-specs-form">
+              <div class="kpi-grid" style="margin-bottom:0.5rem;">
+                <div class="form-group">
+                  <label for="spec-name">Organization Name</label>
+                  <input id="spec-name" type="text" required value="${org.name}" />
+                </div>
+                <div class="form-group">
+                  <label for="spec-callsign">Station Callsign / Identifier</label>
+                  <input id="spec-callsign" type="text" required value="${org.callsign}" />
+                </div>
+                <div class="form-group">
+                  <label for="spec-ein">Federal EIN</label>
+                  <input id="spec-ein" type="text" required value="${org.ein}" />
+                </div>
+                <div class="form-group">
+                  <label for="spec-csg">CPB CSG Eligibility</label>
+                  <select id="spec-csg">
+                    <option value="CSG Eligible" ${org.csgStatus === "CSG Eligible" ? "selected" : ""}>CSG Eligible</option>
+                    <option value="CSG Verified" ${org.csgStatus === "CSG Verified" ? "selected" : ""}>CSG Verified</option>
+                    <option value="Non-CSG Affiliate" ${org.csgStatus === "Non-CSG Affiliate" ? "selected" : ""}>Non-CSG Affiliate</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="spec-email">Primary Administrative Contact Email</label>
+                  <input id="spec-email" type="email" required value="${org.contactEmail}" />
+                </div>
+                <div class="form-group">
+                  <label for="spec-phone">Primary Contact Phone</label>
+                  <input id="spec-phone" type="text" required value="${org.contactPhone}" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="spec-address">Physical / Mailing Address</label>
+                <input id="spec-address" type="text" required value="${org.address}" />
+              </div>
+              <div class="form-group" style="display:flex;align-items:center;gap:0.55rem;margin-top:0.5rem;">
+                <input id="spec-domain-join" type="checkbox" style="width:auto;" ${org.allowSelfDomainJoin ? "checked" : ""} />
+                <label for="spec-domain-join" style="margin:0;font-weight:500;">
+                  Allow verified station email domain users to request <strong>Viewer</strong> access automatically
+                </label>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.85rem;margin-top:1rem;">
+                <button type="submit" class="btn-dark">Save Organization Settings</button>
+                <span id="specs-save-msg" style="font-size:0.84rem;color:#065f46;font-weight:600;"></span>
+              </div>
+            </form>
+          </div>
+        `;
+
+        document.getElementById("org-specs-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          org.name = document.getElementById("spec-name").value.trim();
+          org.callsign = document.getElementById("spec-callsign").value.trim().toUpperCase();
+          org.ein = document.getElementById("spec-ein").value.trim();
+          org.csgStatus = document.getElementById("spec-csg").value;
+          org.contactEmail = document.getElementById("spec-email").value.trim();
+          org.contactPhone = document.getElementById("spec-phone").value.trim();
+          org.address = document.getElementById("spec-address").value.trim();
+          org.allowSelfDomainJoin = document.getElementById("spec-domain-join").checked;
+          setSession(user);
+          updateTopbar();
+          renderRoute("admin-specs");
+          const msg = document.getElementById("specs-save-msg");
+          if (msg) msg.textContent = "Organization specs and settings saved.";
+        });
+        return;
+      }
+
+      if (route === "admin-members") {
+        if (org.roleTier !== "admin") {
+          navigateTo("overview");
+          return;
+        }
+        const memberRows = org.members.map(m => {
+          const ownerBadge = m.isOwner ? ` <span class="badge-pill owner">Owner</span>` : "";
+          const roleControl = m.isOwner
+            ? `<span class="badge-pill admin">Admin</span>${ownerBadge}`
+            : `<select class="inline-select" aria-label="Role for ${m.name}" onchange="updateMemberRole('${m.email}', this.value)">
+                <option value="admin" ${m.roleTier === "admin" ? "selected" : ""}>Admin</option>
+                <option value="user" ${m.roleTier === "user" ? "selected" : ""}>User</option>
+                <option value="viewer" ${m.roleTier === "viewer" ? "selected" : ""}>Viewer</option>
+              </select>`;
+          const actionCell = m.isOwner
+            ? `<span style="font-size:0.78rem;color:var(--text-subtle);">Primary Owner</span>`
+            : `<button type="button" class="link-btn" style="color:#b91c1c;" onclick="removeOrgMember('${m.email}')">Remove</button>`;
+          return `
+            <tr>
+              <td><strong>${m.name}</strong></td>
+              <td>${m.email}</td>
+              <td>${roleControl}</td>
+              <td><span class="badge-pill ${m.status === "Active" ? "green" : ""}">${m.status}</span></td>
+              <td>${actionCell}</td>
+            </tr>
+          `;
+        }).join("");
+
+        main.innerHTML = `
+          ${renderBreadcrumb([{ label: org.callsign, route: "overview" }, { label: "Admin", route: "admin-specs" }, { label: "Members & Roles" }])}
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
+            <div>
+              <h1 class="page-title">Members &amp; Roles</h1>
+              <p class="page-desc">
+                Invite team members to <strong>${org.name}</strong> and assign their three-tier permission role (<strong>Admin</strong>, <strong>User</strong>, or <strong>Viewer</strong>).
+              </p>
+            </div>
+            <div class="action-row" style="margin-bottom:0;">
+              <button type="button" class="btn-dark" onclick="openInviteModal()">+ Invite Member</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Organization Roster (${org.members.length})</h3>
+            <p>The founding creator retains the <strong>Owner</strong> attribute alongside the <strong>Admin</strong> role.</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Name</th><th>Email</th><th>Role Tier</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>${memberRows}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Three-Tier Permission Model Summary</h3>
+            <div class="phase-grid">
+              <div class="phase-box">
+                <div class="phase-step">Tier 1 • Admin (+ Owner)</div>
+                <h4>Organization Administration</h4>
+                <p>Full access to the Admin console, organization specs, contact settings, member invitations, and role assignments.</p>
+              </div>
+              <div class="phase-box">
+                <div class="phase-step">Tier 2 • User</div>
+                <h4>Standard Operations</h4>
+                <p>Standard operational access to submit DIFF grant proposals, manage PRX Dovetail &amp; Exchange workflows, and collaborate.</p>
+              </div>
+              <div class="phase-box">
+                <div class="phase-step">Tier 3 • Viewer</div>
+                <h4>Read-Only Visibility</h4>
+                <p>View-only visibility into station dashboards, grant statuses, service configurations, and billing ledgers.</p>
+              </div>
             </div>
           </div>
         `;
