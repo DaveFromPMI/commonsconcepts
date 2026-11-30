@@ -144,6 +144,7 @@ color: var(--text-main);
 
 input[type="email"],
 input[type="text"],
+input[type="password"],
 select {
 width: 100%;
 padding: 0.72rem 0.9rem;
@@ -387,7 +388,6 @@ flex-direction: column;
 background: var(--bg-canvas);
 }
 
-/* Top Utility Bar */
 .cf-topbar {
 height: 54px;
 border-bottom: 1px solid var(--border-subtle);
@@ -464,7 +464,6 @@ font-family: inherit;
 background: #f8fafc;
 }
 
-/* Body Split: Left Expandable Tree + Right Detail Canvas */
 .cf-body {
 display: grid;
 grid-template-columns: 268px 1fr;
@@ -605,7 +604,6 @@ color: var(--text-main);
 font-weight: 600;
 }
 
-/* Right Main Workspace */
 .cf-main {
 padding: 1.75rem clamp(1.5rem, 4vw, 3rem) 4.5rem;
 max-width: 1040px;
@@ -659,7 +657,6 @@ white-space: nowrap;
 opacity: 0.92;
 }
 
-/* Cloudflare-style Callout Banner */
 .cf-callout {
 border: 1px solid #fde68a;
 background: #fffbeb;
@@ -691,7 +688,6 @@ color: #92400e;
 line-height: 1.45;
 }
 
-/* Metric Cards Row */
 .cf-metrics {
 display: grid;
 grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -724,7 +720,6 @@ color: #065f46;
 margin-top: 0.25rem;
 }
 
-/* Data Table Card */
 .cf-panel {
 border: 1px solid var(--border-subtle);
 border-radius: 8px;
@@ -795,7 +790,6 @@ background: #10b981;
 background: #d97706;
 }
 
-/* JWT Drawer */
 .jwt-panel {
 background: #0b1120;
 color: #e2e8f0;
@@ -822,7 +816,6 @@ line-height: 1.5;
 overflow-x: auto;
 }
 
-/* Subtle scratch toolbar anchored at bottom-left */
 .scratch-controls {
 position: fixed;
 bottom: 0.75rem;
@@ -898,6 +891,10 @@ padding-bottom: 0.9rem;
 <form id="login-form">
 <label for="email">Email</label>
 <input id="email" type="email" placeholder="name@station.org" required />
+
+<label for="login-password">Scratch password</label>
+<input id="login-password" type="password" placeholder="Enter shared scratch password" required />
+
 <button class="primary-btn" type="submit">Continue with Email →</button>
 </form>
 
@@ -921,7 +918,7 @@ New station?
 </div>
 
 <h1>Create your Commons account</h1>
-<p class="subtitle">Enter your name and station email to begin organizational onboarding.</p>
+<p class="subtitle">Enter your name, station email, and shared scratch password to begin onboarding.</p>
 
 <form id="reg-form-1">
 <label for="reg-name">Full name</label>
@@ -929,7 +926,10 @@ New station?
 
 <label for="reg-email">Work email</label>
 <input id="reg-email" type="email" placeholder="alex@station.org" required />
-<p class="field-hint">Scratch mode: use dummy test information only.</p>
+
+<label for="reg-password">Scratch password</label>
+<input id="reg-password" type="password" placeholder="Enter shared scratch password" required />
+<p class="field-hint">Scratch mode: use dummy test data and the shared prototype gate password.</p>
 
 <div class="btn-pair">
 <button class="secondary-btn" type="button" data-go="login">← Back</button>
@@ -1029,7 +1029,6 @@ New station?
      2. CLOUDFLARE-STYLE PORTAL WORKSPACE (AUTHENTICATED)
      ========================================================= -->
 <div id="portal-shell" class="cf-shell hidden">
-  <!-- Top Bar -->
   <header class="cf-topbar">
     <div class="cf-topbar-left">
       <img class="cf-brand-mini" src="brand/side-dark.svg" alt="PMI" onerror="this.style.display='none';" />
@@ -1047,9 +1046,7 @@ New station?
     </div>
   </header>
 
-  <!-- Two-Pane Body -->
   <div class="cf-body">
-    <!-- Left Expandable Service Sidebar -->
     <aside class="cf-sidebar">
       <div class="cf-search-wrap">
         <input id="sidebar-filter" class="cf-search-input" type="text" placeholder="Quick search..." />
@@ -1057,9 +1054,7 @@ New station?
       <nav class="cf-nav-list" id="cf-nav-tree" aria-label="Services"></nav>
     </aside>
 
-    <!-- Right Service Deep-Dive Canvas -->
     <main class="cf-main">
-      <!-- Collapsible OIDC Token Drawer -->
       <section id="jwt-drawer" class="jwt-panel hidden">
         <div class="jwt-panel-header">
           <span>Simulated Auth0 ID Token Claims (Bearer JWT Payload)</span>
@@ -1080,6 +1075,7 @@ New station?
 </div>
 
 <script>
+const SCRATCH_PASSWORD = "ChangeMe123!";
 const USERS_KEY = "pmi_commons_mock_users";
 const SESSION_KEY = "pmi_commons_active_user";
 
@@ -1088,12 +1084,7 @@ let activeNavId = "overview";
 let expandedGroups = { diff: true, ip: false, federation: false, payouts: false, access: false, eas: false };
 
 const NAV_TREE = [
-  {
-    id: "overview",
-    icon: "▣",
-    label: "Overview",
-    children: []
-  },
+  { id: "overview", icon: "▣", label: "Overview", children: [] },
   {
     id: "diff",
     icon: "◈",
@@ -1151,6 +1142,10 @@ const NAV_TREE = [
     ]
   }
 ];
+
+function hasValidScratchPassword(pw) {
+  return pw === SCRATCH_PASSWORD;
+}
 
 function getViewContent(viewId, user) {
   const views = {
@@ -1709,11 +1704,19 @@ document.getElementById("btn-sso-entra").addEventListener("click", () => {
 document.getElementById("login-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const email = document.getElementById("email").value.trim().toLowerCase();
+  const pw = document.getElementById("login-password").value;
+
+  if (!hasValidScratchPassword(pw)) {
+    setNotice("Invalid scratch password.", "error");
+    return;
+  }
+
   const match = loadUsers().find((u) => u.email.toLowerCase() === email);
   if (!match) {
     setNotice(`No mock account found for ${email}. Click "Create account" below to register.`, "error");
     return;
   }
+  document.getElementById("login-password").value = "";
   enterPortal({ ...match, provider: "auth0" });
 });
 
@@ -1721,12 +1724,20 @@ document.getElementById("reg-form-1").addEventListener("submit", (e) => {
   e.preventDefault();
   const name = document.getElementById("reg-name").value.trim();
   const email = document.getElementById("reg-email").value.trim().toLowerCase();
+  const pw = document.getElementById("reg-password").value;
+
+  if (!hasValidScratchPassword(pw)) {
+    setNotice("Enter the shared scratch password to continue.", "error");
+    return;
+  }
+
   if (loadUsers().some((u) => u.email.toLowerCase() === email)) {
     setNotice(`${email} is already registered in localStorage. Sign in or reset mock data.`, "error");
     return;
   }
   draft.name = name;
   draft.email = email;
+  document.getElementById("reg-password").value = "";
   switchView("reg-2");
 });
 
